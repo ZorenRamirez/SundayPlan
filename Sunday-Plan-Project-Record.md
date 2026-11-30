@@ -247,3 +247,27 @@ Copilot implemented the changes. The review considered Todoist's optional schedu
 Design references: [Todoist dates and scheduling](https://www.todoist.com/help/todoist/features/schedule-a-date-and-time-for-your-todoist-tasks-q7VobO) and [Handshake saved jobs](https://support.joinhandshake.com/hc/en-us/articles/227072527-My-Saved-Jobs-in-Handshake).
 
 Claude independently exercised the browser-only tester in desktop Chrome with a disposable Mathematics student. All 23 checks passed, including adjacent disclosure controls, keyboard focus, one-click adding, reload persistence, optional scheduling and date headers across year boundaries. After that review Copilot strengthened the top-pick button contrast, labeled the weekly goal, simplified undated rows, restored the crimson logo dot, and added a saved status when a persisted plan loads. Codex verified the final build and 73 automated tests. An undated step carries forward until the student completes or removes it.
+
+### Follow-up on November 24 — removing personal planning dates
+
+After trying the optional day picker, Zoren wanted adding a step to the weekly list to be enough. Copilot removed the day picker, its calendar icon and the personal planning date labels. A list row shows a date when the opportunity itself has an event date or a deadline. Previously selected personal dates stay in saved records and no longer mark a step overdue.
+
+Codex reran the suite on the revised checkout. All 71 Node and two Python tests passed. The earlier 23 browser checks covered the version with optional scheduling. This follow-up has automated coverage and awaits a browser retest. The changes are local pending a commit decision.
+
+### November 24 — Handshake coverage
+
+WSU’s signed-in internship collection showed 1,210 listings on November 24. The local Handshake resource links students directly to that collection, Pullman campus and work-study jobs, and WSU career events. Each student opens those links under their own WSU account. The collection count is a point-in-time observation and does not represent jobs imported into Sunday Plan.
+
+For a daily integration, ask WSU Academic Success and Career Center whether Sunday Plan can use university-published v2 external feeds for jobs, events and career fairs on the public tester. Each feed returns at most 200 records. Ask whether WSU can split high-volume feeds by field. Employer, expiration and event dates help with matching. Claude recommended checking graduation eligibility, duplicates, time zones and saved steps when a listing drops out. Missing items at the feed limit need verification before marking them closed. Verify actual feed URLs and display permission before claiming a live integration. The existing daily review now also covers WSU’s public student employment and Student Affairs listings.
+
+[Handshake external feeds](https://support.joinhandshake.com/hc/en-us/articles/222083748-School-Settings-External-Feeds) · [WSU career center](https://ascc.wsu.edu/channels/search-for-a-job/) · [WSU student employment](https://getinvolved.wsu.edu/contact-us/employment/) · [Student Affairs openings](https://communities.wsu.edu/resources/employment/)
+
+Four individual listings were checked November 24 for the local catalog. Costco’s Accounting Summer Intern posting in Issaquah and PNNL’s Finance & Accounting internship in Richland link to the employer listings in WSU Handshake. The Costco graduation date is a Handshake profile-matching detail. PNNL lists junior standing as a preference. WSU’s Compass Mentor and Community Engagement Intern listings use the university's public qualifications and program deadlines. Eligibility for these campus roles depends in part on academic progress by the role’s start date. These are individually reviewed entries. The daily review checks publicly available sources while the school feed remains unconnected.
+
+### November 24 — dashboard typography and navigation
+
+Zoren chose the Supabase project overview as a reference for text weight, small outline icons and the layout of the signed-in dashboard. The local tester now uses compact sidebar rows with labels and section dividers, a neutral selected row, lighter headings, flatter weekly panels and crimson primary actions. The list heading sits directly in its panel. The desktop sidebar switches to the existing bottom navigation at 960px.
+
+Codex checked the running tester on port 4190 with a disposable Finance profile. The weekly dashboard fit the viewport at desktop and 390px mobile width. Navigation switched at 961/960px. Opening Details, navigating to Internships, and adding a club worked, and the club stayed on the list after reload. The plan detail screen omitted an absent scheduled day after Copilot fixed a formatting bug found during the walk-through. The test suite passed 79 Node and 3 Python checks. The public tester release is pending.
+
+Claude independently exercised all seven desktop destinations and five mobile tabs in a disposable dark-theme build, including the Details and Add controls. A follow-up increased the smallest week captions and date labels to 12px and put the opportunity title beside a generic deadline label. Codex verified the Costco deadline names the role, event names appear once, and the 390px layout has no horizontal overflow. Final automated checks passed 80 Node and 3 Python tests.
