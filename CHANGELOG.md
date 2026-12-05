@@ -1,0 +1,57 @@
+# Changelog
+
+What changed in Sunday Plan, newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](Sunday-Plan-Project-Record.md).
+
+## 2026-12-05 · December rebuild
+
+Sunday Plan was rebuilt from scratch with Claude. The idea is the same. The design and the code are new.
+
+**New**
+
+- A crimson cover with gold Palouse hills and a sun that rises as you finish the week's actions
+- Light and dark themes built around that cover
+- This week: a few picked actions, with campus events for the next 14 days on the same page
+- My List: a separate place for things that are not due this week
+- Calendar: a month view of your plan
+- Ask: a small built-in assistant for questions about the listings
+- A phone layout with a bottom tab bar
+- Themed dropdowns in place of the browser defaults
+
+**Changed after testing it**
+
+- Whole cards are clickable, not only the title
+- "Remove from this week" appears after you add something
+- "Mark done" no longer looks finished before you tap it
+- The separate Happening tab was folded into This week, so there are fewer sections
+- Times are labelled PST
+
+**Data**
+
+- New refresh script: WSU Involve clubs and events, plus internships from 24 employer job boards
+- Bugs found and fixed while building it: the word "programming" in a committee name counted as Computer Science; "12th" was read as a meeting time; a case-sensitive location check dropped most US internships (63 postings became 110)
+- A daily refresh is scheduled. Its first run is December 6
+
+**Docs**
+
+- Rewrote the README and started this changelog
+
+## 2026-11-30 · November pilot snapshot
+
+- New WSU listings: Handshake searches for internships, campus jobs and career events; a Daily Evergreen student media job; Costco and PNNL accounting and finance internships; Compass Mentor and Community Engagement Intern
+- A charcoal and crimson dashboard. Browse cards share one layout, with Add to my list on each card
+- Source catalog refreshed
+
+## 2026-11-24 · Website review and usability update
+
+- Save status and retry feedback, and a fix for edits lost when two tabs changed the same plan
+- Crimson and gray design. Adding an item saves it immediately
+- The day picker was removed: adding a step to the weekly list is enough
+- Handshake links for internships, campus jobs and career events
+- Lighter dashboard typography and a compact sidebar
+
+## 2026-11-23 · Release 0.3.2
+
+- Major matching rebuilt after a Mathematics student was shown a choir and a chemistry club. The 74 profile choices now produce 69 distinct sets of picks, up from 17
+- The public browser tester went live
+- Google sign-in and per-student cloud saves in the Mac pilot
+<img width="300" height="399" alt="C4E79B81-BD03-4128-A15C-E9A38C4D0757_4_5005_c" src="https://github.com/user-attachments/assets/3e5d0a37-993e-48af-965b-ae3e2a3e1ae5" />
