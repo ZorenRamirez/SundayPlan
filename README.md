@@ -1,17 +1,51 @@
 # Sunday Plan
 
-Sunday Plan helps Washington State University students turn clubs, events and career opportunities into a short list of actions for the week. I started building it at WSU because opportunities were spread across too many places and I wanted a simpler way to decide what to do next.
+A planner for Washington State University students. It turns clubs, events and internships into a short list of actions for the week, matched to your major and year.
 
-[Try the public website](https://sunday-plan-wsu.zorenramirez.chatgpt.site) · [Read the project record](Sunday-Plan-Project-Record.md) · [Download the latest source](SundayPlan-source.zip)
+I started building it at WSU because opportunities were spread across too many places and I wanted a simpler way to decide what to do next.
 
-## November 30 website update
+## Where it stands
 
-- New WSU listings: Handshake searches for internships, campus jobs and career events; a Daily Evergreen student media job; Costco and PNNL accounting and finance internships; Compass Mentor and Community Engagement Intern. Posted deadline times are honored.
-- A charcoal and crimson dashboard. Browse cards share one layout, with Add to my list on each card.
-- The source catalog of WSU clubs, events and employer jobs was refreshed on November 30.
+| Version | What it is | Where to find it |
+|---|---|---|
+| **December 2026 rebuild** | A new design built from scratch: a weekly action list, campus events, a longer-term list and a calendar. | A private prototype for now. Its source is being added to this repository. |
+| **November 2026 pilot (0.3.x)** | The first working version: Google sign-in and cloud saves on a Mac, plus a public browser tester. | [Public tester](https://sunday-plan-wsu.zorenramirez.chatgpt.site) · [Project record](Sunday-Plan-Project-Record.md) · [Source ZIP](SundayPlan-source.zip) |
 
-## Run the website
+Next: a public website for the December version, then an iPhone app. [CHANGELOG.md](CHANGELOG.md) lists what changed and when.
 
-Download and extract the source ZIP. Open the included README for setup and run `npm test` in the extracted SundayPlan folder. The November 30 snapshot (source commit d33f11e) passed 81 Node tests and three Python tests. An independent desktop browser review passed 23 interaction checks on the November 24 build; the November 30 changes have not yet had a browser review.
+## What the December version does
 
-The public tester saves in the current browser and may be an earlier release than the source snapshot. The project record covers design decisions, engineering checks and outstanding work.
+- **This week.** A few actions picked for your major, year and interests. Finish them and the sun rises over the Palouse hills on the cover.
+- **On campus.** Events for the next 14 days, with quick filters for free food and fun stuff.
+- **My List.** Things that are not due this week, like an internship deadline in March.
+- **Calendar.** A month view of everything on your plan.
+- **Clubs and Internships.** As of December 5, 2026: 410 WSU clubs, 199 campus events and 110 internship postings.
+- **Calendar adds.** Google Calendar by link, Apple Calendar by file.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[WSU Involve public feed] --> R[Refresh script]
+    B[24 employer job boards] --> R
+    C[Hand-checked listings] --> D[Data files]
+    R --> D
+    D --> E[App in the browser]
+    P[Your major, year and interests] --> E
+    E --> W[This week: a few actions]
+    E --> L[My List and Calendar]
+```
+
+The refresh script downloads the public listings, sorts clubs by major, and tags events such as food, film and games. If a download looks wrong it skips that source, so the last good data stays in place. The app does the matching in the browser. There is no build step: one HTML file, one stylesheet and one script.
+
+## What is tested and what is not
+
+| | |
+|---|---|
+| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes. |
+| **Not yet tested** | The Apple Calendar file on a phone, the first scheduled data refresh, and the app running on its own public address. |
+| **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. |
+
+## How it is built
+
+I decide what the app should do, direct AI coding tools to write the code, and test every change myself. The November pilot was built with Codex, GitHub Copilot and Claude. The December rebuild was built with Claude.
