@@ -9,7 +9,7 @@ I started building it at WSU because opportunities were spread across too many p
 | Version | What it is | Where to find it |
 |---|---|---|
 | **December 2026 rebuild** | A new design built from scratch: a weekly action list, campus events, a longer-term list and a calendar. | A private prototype for now. Its source is being added to this repository. |
-| **November 2026 pilot (0.3.x)** | The first working version: Google sign-in and cloud saves on a Mac, plus a public browser tester. | [Public tester](https://sunday-plan-wsu.zorenramirez.chatgpt.site) · [Project record](Sunday-Plan-Project-Record.md) · [Source ZIP](SundayPlan-source.zip) |
+| **November 2026 pilot (0.3.x)** | The first working version: Google sign-in and cloud saves on a Mac. | [Project record](Sunday-Plan-Project-Record.md) · [Source ZIP](SundayPlan-source.zip) |
 
 Next: a public website for the December version, then an iPhone app. [CHANGELOG.md](CHANGELOG.md) lists what changed and when.
 
