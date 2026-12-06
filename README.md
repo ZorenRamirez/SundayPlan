@@ -17,7 +17,7 @@ Next: a public website for the December version, then an iPhone app. [CHANGELOG.
 
 ## What the December version does
 
-- **This week.** A few actions picked for your major, year and interests. Finish them and the sun rises over the Palouse hills on the cover.
+- **This week.** A few actions picked for your major, year and interests. Finish them and the sun rises over crimson Palouse hills on the sunset cover.
 - **On campus.** Events for the next 14 days, with quick filters for free food and fun stuff.
 - **My List.** Things that are not due this week, like an internship deadline in March.
 - **Calendar.** A month view of everything on your plan.

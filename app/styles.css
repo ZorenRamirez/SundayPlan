@@ -1,32 +1,41 @@
-/* Sundae. A calm dark gray theme and a clean light theme, with no color for now (color comes back later).
-   Layout: a plain cover where the sun rises over hills as the week's actions get done; below it, numbered action cards,
-   a day-by-day campus feed, and deadline countdowns. Green is kept only to show that something is done. */
+/* Sundae. A calm dark theme and a clean light theme: neutral pages with WSU crimson highlights.
+   Layout: a sunset cover where the sun rises over crimson Palouse hills as the week's actions get done; below it,
+   numbered action cards, a day-by-day campus feed, and deadline countdowns. Each kind of card has a muted color band. */
 :root {
-  --ground: #fafafa; --card: #ffffff; --soft: #f1f1f1; --ink: #111111; --body: #3d3d3d; --muted: #6f6f6f; --line: #e4e4e4; --rule: #111111;
-  --cover: #111111; --cover-ink: #ffffff; --sun: #ffffff; --sun-glow: rgba(0, 0, 0, .10); --hill2: #cfcfcf; --hill3: #e0e0e0;
-  --dusk1: #f1f1f1; --dusk2: #f1f1f1; --dusk3: #f1f1f1; --dusk-ink: #111111; --glass: rgba(255, 255, 255, .8); --glass-line: rgba(17, 17, 17, .28);
-  --ok: #2f7d4f; --ok-ink: #ffffff; --ok-tint: #e6f2ea; --lift: 0 10px 30px rgba(0, 0, 0, .10);
-  --sky: #ececec; --sky-a: #111111; --sky-t: #f1f1f1; --honey: #ececec; --honey-a: #111111; --honey-t: #f1f1f1; --teal: #ececec; --teal-a: #111111; --teal-t: #f1f1f1; --tomato: #ececec; --tomato-a: #111111; --tomato-t: #f1f1f1; --indigo: #ececec; --indigo-a: #111111; --indigo-t: #f1f1f1; --plum: #ececec; --plum-a: #111111; --plum-t: #f1f1f1; --herb: #ececec; --herb-a: #111111; --herb-t: #f1f1f1; --gold: #ececec; --gold-a: #111111; --gold-t: #f1f1f1;
+  --ground: #faf8f5; --card: #ffffff; --soft: #f2eee8; --ink: #231f20; --body: #4a4446; --muted: #756e6c; --line: #e4ddd4; --rule: #981e32;
+  --cover: #981e32; --cover-ink: #ffffff; --sun: #ffe3a3; --sun-glow: rgba(255, 205, 130, .45); --hill2: #981e32; --hill3: #b9485a;
+  --dusk1: #c6d0dc; --dusk2: #f6c392; --dusk3: #f0945c; --dusk-ink: #2a1c18; --glass: rgba(255, 255, 255, .55); --glass-line: rgba(42, 28, 24, .3);
+  --ok: #2f7d4f; --ok-ink: #ffffff; --ok-tint: #e2f1e6; --lift: 0 10px 30px rgba(45, 32, 26, .13);
+  --sky: #a9c4d8; --sky-a: #2c5f85; --sky-t: #e8f0f6;
+  --honey: #f0c27a; --honey-a: #8a5a0a; --honey-t: #fbf0db;
+  --teal: #9cc5b5; --teal-a: #2c6b5c; --teal-t: #e5f1ec;
+  --tomato: #e9a184; --tomato-a: #a8452a; --tomato-t: #fbeae3;
+  --indigo: #aab4cc; --indigo-a: #46527e; --indigo-t: #eaedf4;
+  --plum: #cbb8a6; --plum-a: #76543d; --plum-t: #f3ede6;
+  --herb: #a9c99a; --herb-a: #3d6b33; --herb-t: #e9f2e4;
+  --gold: #ecd27a; --gold-a: #72590a; --gold-t: #faf3d9;
   --display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
   --text: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ground: #202124; --card: #292a2e; --soft: #323338; --ink: #e6e4df; --body: #c6c4bf; --muted: #9a9893; --line: #3a3b40; --rule: #55565c;
-    --cover: #d9d6cf; --cover-ink: #202124; --sun: #e6e4df; --sun-glow: rgba(230, 228, 223, .10); --hill2: #34353a; --hill3: #2c2d31;
-    --dusk1: #26272b; --dusk2: #26272b; --dusk3: #26272b; --dusk-ink: #e6e4df; --glass: rgba(255, 255, 255, .07); --glass-line: rgba(230, 228, 223, .3);
-    --ok: #8fc7a3; --ok-ink: #17241c; --ok-tint: #26332b; --lift: 0 10px 30px rgba(0, 0, 0, .35);
-    --sky: #34353a; --sky-a: #d9d6cf; --sky-t: #2f3035; --honey: #34353a; --honey-a: #d9d6cf; --honey-t: #2f3035; --teal: #34353a; --teal-a: #d9d6cf; --teal-t: #2f3035; --tomato: #34353a; --tomato-a: #d9d6cf; --tomato-t: #2f3035; --indigo: #34353a; --indigo-a: #d9d6cf; --indigo-t: #2f3035; --plum: #34353a; --plum-a: #d9d6cf; --plum-t: #2f3035; --herb: #34353a; --herb-a: #d9d6cf; --herb-t: #2f3035; --gold: #34353a; --gold-a: #d9d6cf; --gold-t: #2f3035;
+    --ground: #1d1a1c; --card: #272326; --soft: #322d30; --ink: #efe9e4; --body: #cfc7c1; --muted: #a0968f; --line: #3d3639; --rule: #a82a40;
+    --cover: #a82a40; --cover-ink: #ffffff; --sun: #ffd9a0; --sun-glow: rgba(255, 170, 100, .22); --hill2: #6a1626; --hill3: #8f2337;
+    --dusk1: #231d22; --dusk2: #4a2230; --dusk3: #b5483a; --dusk-ink: #fff3ea; --glass: rgba(0, 0, 0, .25); --glass-line: rgba(255, 243, 234, .4);
+    --ok: #8fc7a3; --ok-ink: #17241c; --ok-tint: #26332b; --lift: 0 10px 30px rgba(0, 0, 0, .4);
+    --sky: #2f4558; --sky-a: #a9cbe4; --sky-t: #232c33; --honey: #5a4526; --honey-a: #e6c184; --honey-t: #332b1c; --teal: #2b4a44; --teal-a: #9fd0bf; --teal-t: #1f2e2b; --tomato: #5e3328; --tomato-a: #f0a98d; --tomato-t: #36241f;
+    --indigo: #363b5c; --indigo-a: #b9c2de; --indigo-t: #272a3a; --plum: #4d2f3a; --plum-a: #e0b4c0; --plum-t: #33262c; --herb: #33492f; --herb-a: #add39d; --herb-t: #25301f; --gold: #57491f; --gold-a: #e3cd7c; --gold-t: #322c17;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-    --ground: #202124; --card: #292a2e; --soft: #323338; --ink: #e6e4df; --body: #c6c4bf; --muted: #9a9893; --line: #3a3b40; --rule: #55565c;
-    --cover: #d9d6cf; --cover-ink: #202124; --sun: #e6e4df; --sun-glow: rgba(230, 228, 223, .10); --hill2: #34353a; --hill3: #2c2d31;
-    --dusk1: #26272b; --dusk2: #26272b; --dusk3: #26272b; --dusk-ink: #e6e4df; --glass: rgba(255, 255, 255, .07); --glass-line: rgba(230, 228, 223, .3);
-    --ok: #8fc7a3; --ok-ink: #17241c; --ok-tint: #26332b; --lift: 0 10px 30px rgba(0, 0, 0, .35);
-    --sky: #34353a; --sky-a: #d9d6cf; --sky-t: #2f3035; --honey: #34353a; --honey-a: #d9d6cf; --honey-t: #2f3035; --teal: #34353a; --teal-a: #d9d6cf; --teal-t: #2f3035; --tomato: #34353a; --tomato-a: #d9d6cf; --tomato-t: #2f3035; --indigo: #34353a; --indigo-a: #d9d6cf; --indigo-t: #2f3035; --plum: #34353a; --plum-a: #d9d6cf; --plum-t: #2f3035; --herb: #34353a; --herb-a: #d9d6cf; --herb-t: #2f3035; --gold: #34353a; --gold-a: #d9d6cf; --gold-t: #2f3035;
+    --ground: #1d1a1c; --card: #272326; --soft: #322d30; --ink: #efe9e4; --body: #cfc7c1; --muted: #a0968f; --line: #3d3639; --rule: #a82a40;
+    --cover: #a82a40; --cover-ink: #ffffff; --sun: #ffd9a0; --sun-glow: rgba(255, 170, 100, .22); --hill2: #6a1626; --hill3: #8f2337;
+    --dusk1: #231d22; --dusk2: #4a2230; --dusk3: #b5483a; --dusk-ink: #fff3ea; --glass: rgba(0, 0, 0, .25); --glass-line: rgba(255, 243, 234, .4);
+    --ok: #8fc7a3; --ok-ink: #17241c; --ok-tint: #26332b; --lift: 0 10px 30px rgba(0, 0, 0, .4);
+    --sky: #2f4558; --sky-a: #a9cbe4; --sky-t: #232c33; --honey: #5a4526; --honey-a: #e6c184; --honey-t: #332b1c; --teal: #2b4a44; --teal-a: #9fd0bf; --teal-t: #1f2e2b; --tomato: #5e3328; --tomato-a: #f0a98d; --tomato-t: #36241f;
+    --indigo: #363b5c; --indigo-a: #b9c2de; --indigo-t: #272a3a; --plum: #4d2f3a; --plum-a: #e0b4c0; --plum-t: #33262c; --herb: #33492f; --herb-a: #add39d; --herb-t: #25301f; --gold: #57491f; --gold-a: #e3cd7c; --gold-t: #322c17;
     color-scheme: dark;
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

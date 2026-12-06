@@ -2,7 +2,7 @@
 
 What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
-## 2026-12-05 · Sundae name and a calm dark and light look
+## 2026-12-05 · Sundae name and a calm look with crimson highlights
 
 **Name**
 
@@ -10,11 +10,12 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 
 **Look**
 
-- The app now has a calm dark gray theme and a clean light theme with no color. Color is a design decision for later. A true black theme was tried first and softened: dark gray page, off-white text, lower contrast
-- The cover keeps the hills and the sun that rises as actions get done, drawn in black, white and gray
-- Card bands, buttons, tabs and the logo are black, white and gray. Green is kept only to mark things that are done
-- Tried and set aside the same evening: a pink and lavender sunset, a full-page sunset wash, and an orange sunset with WSU crimson hills
+- The app has a calm dark theme and a clean light theme: neutral pages with WSU crimson highlights
+- The cover is a sunset over crimson Palouse hills, with the sun that rises as actions get done. In the dark theme it is a dusk sky that fades to ember red
+- Active tabs, key buttons, section rules and today's date are crimson. Card bands are muted colors, one per kind
+- Tried and set aside the same evening: a pink and lavender sunset, a full-page sunset wash, a true black theme and an all-gray theme
 - The doodle pattern behind the page was removed
+- The full color scheme is still a design decision for later
 
 **Docs**
 
