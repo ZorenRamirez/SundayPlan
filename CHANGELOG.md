@@ -9,6 +9,8 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 - The app is live at https://zorenramirez.github.io/SundayPlan/. On that link a plan saves only in the browser, and the Ask helper is hidden
 - README: the live link, how to see a change live, and what was checked on it
 - The publish step now refreshes clubs, events and internships before it publishes, on every change to `main` and once a day at 12:17 UTC. The fresh data goes to the live link only. Nothing is committed
+- The first publish with the refresh step failed at the deploy step with "Deployment failed, try again later" and passed when re-run. The live link then served data built that day: 410 clubs, 193 events and 110 internship postings
+- README and CLAUDE.md: the refresh, what to do when a publish fails, and a rule to pull the newest `main` first
 
 ## 2026-12-05 · Sundae name and a calm look with crimson highlights
 
