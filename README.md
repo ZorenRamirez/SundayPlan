@@ -8,8 +8,8 @@ I started building it at WSU because opportunities were spread across too many p
 
 | Version | What it is | Where to find it |
 |---|---|---|
-| **December 2026 rebuild** | A new design built from scratch: a weekly action list, campus events, a longer-term list and a calendar. | A private prototype for now. Its source is being added to this repository. |
-| **November 2026 pilot (0.3.x)** | The first working version: Google sign-in and cloud saves on a Mac. | [Project record](Sunday-Plan-Project-Record.md) · [Source ZIP](SundayPlan-source.zip) |
+| **December 2026 rebuild** | A new design built from scratch: a weekly action list, campus events, a longer-term list and a calendar. | Source in [`app/`](app/). It runs as a private prototype for now. |
+| **November 2026 pilot (0.3.x)** | The first working version: Google sign-in and cloud saves on a Mac. | [Archive](archive/2026-11-pilot/) |
 
 Next: a public website for the December version, then an iPhone app. [CHANGELOG.md](CHANGELOG.md) lists what changed and when.
 
@@ -37,6 +37,26 @@ flowchart LR
 ```
 
 The refresh script downloads the public listings, sorts clubs by major, and tags events such as food, film and games. If a download looks wrong it skips that source, so the last good data stays in place. The app does the matching in the browser. There is no build step: one HTML file, one stylesheet and one script.
+
+## What is in this repository
+
+| Path | What it is |
+|---|---|
+| [`app/`](app/) | The app: `index.html`, `styles.css`, `app.js`, and the three data files it reads |
+| [`tools/refresh.py`](tools/refresh.py) | Rebuilds the club, event and internship data from the public sources |
+| [`tests/`](tests/) | Browser checks at laptop and phone sizes |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed and when |
+| [`archive/2026-11-pilot/`](archive/2026-11-pilot/) | The November pilot: source snapshots and its project record |
+
+## Run it
+
+```
+python3 -m http.server 8000 --directory app
+```
+
+Then open http://localhost:8000. Run this way, your plan saves in the browser you are using, and the Ask helper stays hidden because it depends on the prototype's host.
+
+To rebuild the data, run `python3 tools/refresh.py app/data`. To run the checks, serve `app/` on port 8765, then run `python3 tests/run.py` and `python3 tests/mobile.py`. They need Playwright.
 
 ## What is tested and what is not
 

@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in Sunday Plan, newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](Sunday-Plan-Project-Record.md).
+What changed in Sunday Plan, newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
 ## 2026-12-05 · December rebuild
 
@@ -34,6 +34,12 @@ Sunday Plan was rebuilt from scratch with Claude. The idea is the same. The desi
 **Docs**
 
 - Rewrote the README and started this changelog
+
+**Repository**
+
+- December source added under `app/`, with the refresh script and browser tests
+- November pilot files moved to `archive/2026-11-pilot/`
+- The November tester link was removed from the README and the project record
 
 ## 2026-11-30 · November pilot snapshot
 
