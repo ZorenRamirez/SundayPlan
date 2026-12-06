@@ -8,6 +8,14 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 
 - The app is called Sundae for now, a working name. The page title, logo text, Ask helper, calendar event text and downloaded calendar file names all changed. Saved plans are untouched: the storage key still says `sundayplan`
 
+**Look**
+
+- The crimson and gold cover became a pink Pullman sunset: a lavender, pink and peach sky, pink and lavender hills, and a glowing sun
+- The same sunset now runs through the whole page background, in light and dark themes
+- Card bands are pastels with dark text. Buttons and active tabs are raspberry pink
+- The logo and the confetti use the sunset colors
+- The doodle pattern behind the page was removed
+
 ## 2026-12-05 · December rebuild
 
 Sunday Plan was rebuilt from scratch with Claude. The idea is the same. The design and the code are new.

@@ -393,7 +393,7 @@ const BIG = {
 };
 BIG.globe = BIG.program;
 const big = (n) => `<svg class="big" viewBox="0 0 48 48" aria-hidden="true"><path d="${BIG[n] || BIG.star}"/></svg>`;
-const LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><clipPath id="lg"><rect width="48" height="48" rx="13"/></clipPath><g clip-path="url(#lg)"><rect width="48" height="48" fill="#a60f2d"/><circle cx="31" cy="23" r="9" fill="#ffe9a8"/><path d="M0 34c9-8 19-8 27-3s15 3 21-2v19H0z" fill="#f0b43a"/></g></svg>';
+const LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="lg"><rect width="48" height="48" rx="13"/></clipPath><linearGradient id="lgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7a9f7"/><stop offset=".6" stop-color="#ff9fc6"/><stop offset="1" stop-color="#ffc9a0"/></linearGradient></defs><g clip-path="url(#lg)"><rect width="48" height="48" fill="url(#lgsky)"/><circle cx="31" cy="23" r="9" fill="#fff3bf"/><path d="M0 31c8-6 17-6 25-2s16 4 23-2v21H0z" fill="#f590b6"/><path d="M0 37c9-6 19-5 27-2s15 2 21-2v15H0z" fill="#bba3f5"/></g></svg>';
 function look(it) { // [tone, icon] for a listing
   if (it.type === 'club') {
     const c = it.cats || [];
@@ -530,7 +530,7 @@ function moveCard(m, i) {
     <div class="btnrow">${actions}</div></div></article>`;
 }
 const HILLS = '<svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill3)" d="M0 80C150 20 300 30 450 70S750 110 900 60s200-30 300 0v100H0z"/><path fill="var(--hill2)" d="M0 110C200 60 350 110 550 100S850 50 1000 90s150 20 200 5v65H0z"/><path fill="var(--ground)" d="M0 138C180 104 380 142 600 128s350-20 600 4v28H0z"/></svg>';
-function cover(o) { // the crimson header on every page; the sun's height is this week's progress
+function cover(o) { // the sunset header on every page; the sun's height is this week's progress
   const M = moves(), p = M.total ? Math.min(1, M.done.length / M.total) : 0, full = M.done.length >= M.target && !M.open.length;
   return `<section class="cover${o.mini ? ' mini' : ''}"><div class="cover-in"><div class="cover-text">${o.eyebrow ? `<p class="eyebrow">${o.eyebrow}</p>` : ''}<h1>${o.h1}</h1>${o.lead || ''}${o.extra || ''}</div></div>
     <div class="sun${full ? ' full' : ''}" style="--p:${p.toFixed(3)}"></div>${HILLS}</section>`;
@@ -833,7 +833,7 @@ function shell() {
   const TAB_ICON = { week: 'sun', list: 'bookmark', calendar: 'cal', clubs: 'users', internships: 'brief' };
   $('#tabbar').innerHTML = VIEWS.map(([v, l]) => `<a href="#${v}"${ui.view === v ? ' aria-current="page"' : ''}>${ico(TAB_ICON[v])}<span>${l}</span>${badge(v) ? `<i>${badge(v)}</i>` : ''}</a>`).join('');
   const stale = META.inv && daysTo(P(META.inv.builtAt)) < -3;
-  $('#foot').innerHTML = `<svg class="foot-hills" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill3)" d="M0 0h1200v74c-150 30-300 28-450 0S300 36 150 62 50 96 0 84z"/><path fill="var(--hill2)" d="M0 0h1200v50c-200 34-350 20-550 6S250 32 0 62z"/><path fill="var(--ground)" d="M0 0h1200v26c-250 26-450 12-650 2S200 14 0 38z"/></svg>
+  $('#foot').innerHTML = `<svg class="foot-hills" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill3)" d="M0 0h1200v74c-150 30-300 28-450 0S300 36 150 62 50 96 0 84z"/><path fill="var(--hill2)" d="M0 0h1200v50c-200 34-350 20-550 6S250 32 0 62z"/><path fill="var(--ground2)" d="M0 0h1200v26c-250 26-450 12-650 2S200 14 0 38z"/></svg>
     <div class="foot-in">${LOGO}<p>Times are ${TZ}. Confirm details with the organizer before you go.${stale ? ' <b>The daily refresh looks stalled.</b>' : ''}</p></div>`;
 }
 const meas = document.createElement('canvas').getContext('2d');
@@ -878,7 +878,7 @@ function toast(msg, undoId) { // undoId: show an Undo button that takes that ite
 function confetti() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const c = $('#fx'), x = c.getContext('2d'), W = (c.width = window.innerWidth), H = (c.height = window.innerHeight);
-  const cols = ['#a60f2d', '#f4c542', '#ffe9a8', '#1f5e8c', '#2f6b45', '#ee9b3a', '#7a2e6e'];
+  const cols = ['#ff7fb0', '#ffdd6e', '#b7a9f7', '#8fd0ff', '#8be0a6', '#ffbd6b', '#eda0e6'];
   const bits = [...Array(140)].map(() => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.5, y: H * 0.38, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4, r: Math.random() * 7 + 5, c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6 }));
   let t = 0;
   (function frame() {
