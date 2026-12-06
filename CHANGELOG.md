@@ -2,6 +2,11 @@
 
 What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-06 · A public test link
+
+- Added a GitHub Actions workflow that publishes `app/` to GitHub Pages every time `main` changes
+- GitHub Pages was turned on for the repository, with GitHub Actions as its source
+
 ## 2026-12-05 · Sundae name and a calm look with crimson highlights
 
 **Name**
