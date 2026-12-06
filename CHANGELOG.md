@@ -16,6 +16,10 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 - The logo and the confetti use the sunset colors
 - The doodle pattern behind the page was removed
 
+**Docs**
+
+- README and CLAUDE.md updated for the new name and look
+
 ## 2026-12-05 · December rebuild
 
 Sunday Plan was rebuilt from scratch with Claude. The idea is the same. The design and the code are new.

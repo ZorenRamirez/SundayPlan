@@ -1,4 +1,6 @@
-# Sunday Plan
+# Sundae
+
+Formerly Sunday Plan. Sundae is a working name, so the repository is still called SundayPlan.
 
 A planner for Washington State University students. It turns clubs, events and internships into a short list of actions for the week, matched to your major and year.
 
@@ -15,7 +17,7 @@ Next: a public website for the December version, then an iPhone app. [CHANGELOG.
 
 ## What the December version does
 
-- **This week.** A few actions picked for your major, year and interests. Finish them and the sun rises over the Palouse hills on the cover.
+- **This week.** A few actions picked for your major, year and interests. Finish them and the sun rises over the Palouse hills on the cover, which is drawn as a pink Pullman sunset.
 - **On campus.** Events for the next 14 days, with quick filters for free food and fun stuff.
 - **My List.** Things that are not due this week, like an internship deadline in March.
 - **Calendar.** A month view of everything on your plan.
@@ -62,8 +64,8 @@ To rebuild the data, run `python3 tools/refresh.py app/data`. To run the checks,
 
 | | |
 |---|---|
-| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes. |
-| **Not yet tested** | The Apple Calendar file on a phone, the first scheduled data refresh, and the app running on its own public address. |
+| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the sunset restyle. |
+| **Not yet tested** | The sunset look on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the first scheduled data refresh, and the app running on its own public address. |
 | **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. |
 
 ## How it is built
