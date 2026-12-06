@@ -393,7 +393,7 @@ const BIG = {
 };
 BIG.globe = BIG.program;
 const big = (n) => `<svg class="big" viewBox="0 0 48 48" aria-hidden="true"><path d="${BIG[n] || BIG.star}"/></svg>`;
-const LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="lg"><rect width="48" height="48" rx="13"/></clipPath><linearGradient id="lgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7a9f7"/><stop offset=".6" stop-color="#ff9fc6"/><stop offset="1" stop-color="#ffc9a0"/></linearGradient></defs><g clip-path="url(#lg)"><rect width="48" height="48" fill="url(#lgsky)"/><circle cx="31" cy="23" r="9" fill="#fff3bf"/><path d="M0 31c8-6 17-6 25-2s16 4 23-2v21H0z" fill="#f590b6"/><path d="M0 37c9-6 19-5 27-2s15 2 21-2v15H0z" fill="#bba3f5"/></g></svg>';
+const LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="lg"><rect width="48" height="48" rx="13"/></clipPath><linearGradient id="lgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6d0dc"/><stop offset=".6" stop-color="#f6c392"/><stop offset="1" stop-color="#f0945c"/></linearGradient></defs><g clip-path="url(#lg)"><rect width="48" height="48" fill="url(#lgsky)"/><circle cx="31" cy="23" r="9" fill="#ffe9b0"/><path d="M0 31c8-6 17-6 25-2s16 4 23-2v21H0z" fill="#b9485a"/><path d="M0 37c9-6 19-5 27-2s15 2 21-2v15H0z" fill="#981e32"/></g></svg>';
 function look(it) { // [tone, icon] for a listing
   if (it.type === 'club') {
     const c = it.cats || [];
@@ -878,7 +878,7 @@ function toast(msg, undoId) { // undoId: show an Undo button that takes that ite
 function confetti() {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const c = $('#fx'), x = c.getContext('2d'), W = (c.width = window.innerWidth), H = (c.height = window.innerHeight);
-  const cols = ['#ff7fb0', '#ffdd6e', '#b7a9f7', '#8fd0ff', '#8be0a6', '#ffbd6b', '#eda0e6'];
+  const cols = ['#981e32', '#f0945c', '#f0c27a', '#a9c4d8', '#a9c99a', '#ffe3a3', '#8d8a8b'];
   const bits = [...Array(140)].map(() => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.5, y: H * 0.38, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4, r: Math.random() * 7 + 5, c: cols[(Math.random() * cols.length) | 0], a: Math.random() * 6 }));
   let t = 0;
   (function frame() {

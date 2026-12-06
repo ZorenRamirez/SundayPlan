@@ -10,10 +10,10 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 
 **Look**
 
-- The crimson and gold cover became a pink Pullman sunset: a lavender, pink and peach sky, pink and lavender hills, and a glowing sun
-- The page under the cover is one plain color, so the sunset cover and the colored card bands and tabs stand out. A full-page sunset wash was tried first and removed the same evening as too busy
-- Card bands are pastels with dark text. Buttons and active tabs are raspberry pink
-- The logo and the confetti use the sunset colors
+- The crimson and gold cover became a Pullman sunset. A pink and lavender version came first; later the same evening it was changed to an orange sunset: a calm blue-gray sky fading to orange, WSU crimson hills, and a glowing sun
+- The page under the cover is one plain color, so the cover and the colored card bands and tabs stand out. A full-page sunset wash was tried and removed as too busy
+- Card bands are muted, earthy colors with dark text. Buttons, active tabs and section rules are WSU crimson
+- The logo and the confetti use the same sunset and crimson colors
 - The doodle pattern behind the page was removed
 
 **Docs**
