@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunday Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<!--
+HOW THIS WORKS (for whoever edits it next)
+index.html is the shell, styles.css the look, app.js everything else.
+Data lives in three files under data/, each one JSON array with a record per line (first record is {"meta": ...}):
+  curated.json  hand-checked WSU and outside programs. Edit by hand. Never touched by the refresh.
+  involve.json  clubs and events from WSU Involve. Rebuilt daily.
+  jobs.json     internship postings from employer career pages. Rebuilt daily.
+tools/refresh.txt is the Python script the daily scheduled task runs to rebuild the last two.
+A person's plan is saved per person in the artifact database (data/users/<id>/plan), with the browser as a fallback.
+The Ask helper uses the "sample" capability and stays hidden where that is unavailable. It only sees a short list of listings the page picks for each question.
+-->
+</head>
+<body>
+<nav class="bar" aria-label="Sections"><div class="bar-in" id="bar"></div></nav>
+<main id="view" tabindex="-1"><p class="loading">Loading this week…</p></main>
+<footer class="foot" id="foot"></footer>
+
+<nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet-wrap" id="sheetwrap" hidden><aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"></aside></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<button class="askfab" id="askfab" data-act="askopen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>Ask</button>
+<aside class="ask" id="ask" hidden aria-label="Ask Sunday Plan">
+  <div class="ask-head"><b>Ask Sunday Plan</b><button class="close" data-act="askclose" aria-label="Close" style="position:static"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ask-log" id="asklog"></div>
+  <form class="ask-form" id="askform"><input id="askq" class="field" placeholder="Ask about clubs, events, deadlines…" autocomplete="off" maxlength="400" aria-label="Your question"><button class="btn dark" id="asksend" type="submit">Ask</button><button class="btn" id="askstop" type="button" data-act="askstop" hidden>Stop</button></form>
+</aside>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>
