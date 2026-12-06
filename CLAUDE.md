@@ -9,7 +9,7 @@ Rules for any AI agent, or person, changing this repository.
 - **Viktoria's branch.** Viktoria's work goes on `viktoria-design`, never straight to `main`. It reaches `main` only through a pull request that Zoren and Viktoria merge together. On that branch, log each change in `VIKTORIA-CHANGES.md` (create it if it is missing) instead of `CHANGELOG.md`, so the two branches do not collide. Those lines move into the changelog when the branch is merged. Do not change `.github/workflows/` on that branch: only `main`'s copy of "Publish site" decides what gets published.
 - **One change at a time.** Small commits, each with a message that says what changed and why.
 - **Every change gets a changelog line** in `CHANGELOG.md`, under the date it was made. On `viktoria-design`, use `VIKTORIA-CHANGES.md` as described above.
-- **Only real work.** Do not create commits to make the activity graph look busy. No scheduled or filler commits.
+- **Only real work.** Do not create commits to make the activity graph look busy. No scheduled or filler commits. One exception that is not activity: each publish creates a one-off marker commit that is not on any branch, because GitHub Pages needs a new commit id for every deployment.
 - **Test before committing.** Serve `app/` on port 8765, then run `python3 tests/run.py` and `python3 tests/mobile.py`. Both must end with `"errors": []`.
 - **Say what was not tested.** Keep the "What is tested and what is not" table in the README honest.
 - **No secrets.** Never commit API keys, tokens or passwords. The app has none today.
