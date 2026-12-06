@@ -64,8 +64,8 @@ To rebuild the data, run `python3 tools/refresh.py app/data`. To run the checks,
 
 | | |
 |---|---|
-| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the black and light restyle. |
-| **Not yet tested** | The black and light themes on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the first scheduled data refresh, and the app running on its own public address. |
+| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the dark and light restyle. |
+| **Not yet tested** | The dark and light themes on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the first scheduled data refresh, and the app running on its own public address. |
 | **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. |
 
 ## How it is built
