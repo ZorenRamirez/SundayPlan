@@ -12,8 +12,6 @@ Claude and Codex tested all 74 profile choices. In a fresh clubs-only plan, Math
 
 Claude’s 235 planner checks and 32 simulated account checks passed on the release commit. Codex verified that creating a plan saved three dated steps, changing majors preserved saved work, and the Apple Calendar download contained the selected step and date. The public tester stores each plan in the visitor’s browser. Google sign-in and cross-device saves are available in the Mac pilot. Physical iPhone testing and a real two-device account test are still pending.
 
-[Open the public Sunday Plan tester](https://sunday-plan-wsu.zorenramirez.chatgpt.site).
-
 ## The student problem
 
 A WSU student can already search hundreds of clubs, events and internships. Search is not the hard part. The hard question on Sunday is "What should I actually do this week?"
