@@ -833,7 +833,7 @@ function shell() {
   const TAB_ICON = { week: 'sun', list: 'bookmark', calendar: 'cal', clubs: 'users', internships: 'brief' };
   $('#tabbar').innerHTML = VIEWS.map(([v, l]) => `<a href="#${v}"${ui.view === v ? ' aria-current="page"' : ''}>${ico(TAB_ICON[v])}<span>${l}</span>${badge(v) ? `<i>${badge(v)}</i>` : ''}</a>`).join('');
   const stale = META.inv && daysTo(P(META.inv.builtAt)) < -3;
-  $('#foot').innerHTML = `<svg class="foot-hills" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill3)" d="M0 0h1200v74c-150 30-300 28-450 0S300 36 150 62 50 96 0 84z"/><path fill="var(--hill2)" d="M0 0h1200v50c-200 34-350 20-550 6S250 32 0 62z"/><path fill="var(--ground2)" d="M0 0h1200v26c-250 26-450 12-650 2S200 14 0 38z"/></svg>
+  $('#foot').innerHTML = `<svg class="foot-hills" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill3)" d="M0 0h1200v74c-150 30-300 28-450 0S300 36 150 62 50 96 0 84z"/><path fill="var(--hill2)" d="M0 0h1200v50c-200 34-350 20-550 6S250 32 0 62z"/><path fill="var(--ground)" d="M0 0h1200v26c-250 26-450 12-650 2S200 14 0 38z"/></svg>
     <div class="foot-in">${LOGO}<p>Times are ${TZ}. Confirm details with the organizer before you go.${stale ? ' <b>The daily refresh looks stalled.</b>' : ''}</p></div>`;
 }
 const meas = document.createElement('canvas').getContext('2d');

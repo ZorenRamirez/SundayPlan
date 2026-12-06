@@ -11,7 +11,7 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 **Look**
 
 - The crimson and gold cover became a pink Pullman sunset: a lavender, pink and peach sky, pink and lavender hills, and a glowing sun
-- The same sunset now runs through the whole page background, in light and dark themes
+- The page under the cover is one plain color, so the sunset cover and the colored card bands and tabs stand out. A full-page sunset wash was tried first and removed the same evening as too busy
 - Card bands are pastels with dark text. Buttons and active tabs are raspberry pink
 - The logo and the confetti use the sunset colors
 - The doodle pattern behind the page was removed

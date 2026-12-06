@@ -1,8 +1,8 @@
-/* Sundae. Layout: a pink Palouse sunset cover (lavender sky fading to pink and peach) where the sun rises over
+/* Sundae. Layout: a plain, quiet page under a pink Palouse sunset cover (lavender sky fading to pink and peach) where the sun rises over
    soft hills as the week's actions get done; below it, numbered action cards, a day-by-day campus feed, and deadline
    countdowns. Every card wears the pastel of its kind. */
 :root {
-  --ground: #f6f1ff; --ground-mid: #ffeff6; --ground2: #fff2e8; --glow1: rgba(255, 159, 198, .32); --glow2: rgba(183, 169, 247, .30); --glow3: rgba(255, 201, 160, .34); --card: #ffffff; --soft: #fdeaf1; --ink: #2e1535; --body: #56395a; --muted: #836a88; --line: #f3d6e3; --rule: #ff8fb8;
+  --ground: #fffafc; --card: #ffffff; --soft: #fdeaf1; --ink: #2e1535; --body: #56395a; --muted: #836a88; --line: #f3d6e3; --rule: #ff8fb8;
   --cover: #d9366f; --cover-ink: #ffffff; --sun: #fff0b3; --hill2: #bba3f5; --hill3: #f590b6;
   --dusk1: #b7a9f7; --dusk2: #ff9fc6; --dusk3: #ffc9a0; --dusk-ink: #35163f; --glass: rgba(255, 255, 255, .55); --glass-line: rgba(53, 22, 63, .28);
   --ok: #1f8a57; --ok-ink: #ffffff; --ok-tint: #ddf6e8; --lift: 0 10px 30px rgba(120, 40, 100, .14);
@@ -20,7 +20,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ground: #2a1d5c; --ground-mid: #4a1f58; --ground2: #5c2647; --glow1: rgba(255, 110, 170, .26); --glow2: rgba(130, 110, 240, .30); --glow3: rgba(255, 150, 110, .26); --card: #2b1a3c; --soft: #37244a; --ink: #fff0f7; --body: #ead6e8; --muted: #cdb6d4; --line: #5b3d72; --rule: #ff8fb8;
+    --ground: #1e1429; --card: #2a1c38; --soft: #37244a; --ink: #fff0f7; --body: #ead6e8; --muted: #cdb6d4; --line: #5b3d72; --rule: #ff8fb8;
     --cover: #d9366f; --sun: #ffe9a0; --hill2: #a98df0; --hill3: #d667a0; --dusk1: #4a2f8f; --dusk2: #b3457f; --dusk3: #ee8a6c; --dusk-ink: #fff5f9; --glass: rgba(20, 8, 30, .3); --glass-line: rgba(255, 245, 249, .5);
     --ok: #7fd6a2; --ok-ink: #10241a; --ok-tint: #1d3226; --lift: 0 10px 30px rgba(0, 0, 0, .45);
     --sky-a: #9ed3ff; --sky-t: #1b2c40; --honey-a: #ffc078; --honey-t: #3a2a1a; --teal-a: #84e3d8; --teal-t: #15343a; --tomato-a: #ffa391; --tomato-t: #3d2127;
@@ -29,7 +29,7 @@
   }
 }
 :root[data-theme="dark"] {
-    --ground: #2a1d5c; --ground-mid: #4a1f58; --ground2: #5c2647; --glow1: rgba(255, 110, 170, .26); --glow2: rgba(130, 110, 240, .30); --glow3: rgba(255, 150, 110, .26); --card: #2b1a3c; --soft: #37244a; --ink: #fff0f7; --body: #ead6e8; --muted: #cdb6d4; --line: #5b3d72; --rule: #ff8fb8;
+    --ground: #1e1429; --card: #2a1c38; --soft: #37244a; --ink: #fff0f7; --body: #ead6e8; --muted: #cdb6d4; --line: #5b3d72; --rule: #ff8fb8;
     --cover: #d9366f; --sun: #ffe9a0; --hill2: #a98df0; --hill3: #d667a0; --dusk1: #4a2f8f; --dusk2: #b3457f; --dusk3: #ee8a6c; --dusk-ink: #fff5f9; --glass: rgba(20, 8, 30, .3); --glass-line: rgba(255, 245, 249, .5);
     --ok: #7fd6a2; --ok-ink: #10241a; --ok-tint: #1d3226; --lift: 0 10px 30px rgba(0, 0, 0, .45);
     --sky-a: #9ed3ff; --sky-t: #1b2c40; --honey-a: #ffc078; --honey-t: #3a2a1a; --teal-a: #84e3d8; --teal-t: #15343a; --tomato-a: #ffa391; --tomato-t: #3d2127;
@@ -49,7 +49,7 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; min-height: 100vh; position: relative; display: flex; flex-direction: column; background-color: var(--ground-mid); background-image: radial-gradient(720px 440px at 94% 1160px, var(--glow1), transparent 70%), radial-gradient(680px 460px at 2% max(1900px, 56%), var(--glow2), transparent 70%), radial-gradient(760px 420px at 90% max(1500px, calc(100% - 460px)), var(--glow3), transparent 70%), linear-gradient(180deg, var(--ground) 0, var(--ground) 660px, var(--ground-mid) max(1500px, 55%), var(--ground2) 100%); color: var(--ink); font: 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; min-height: 100vh; position: relative; display: flex; flex-direction: column; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 main { flex: 1; }
 h1, h2, h3, p, dl, dd { margin: 0; }
 h1, h2, h3 { font-family: var(--display); font-weight: 800; text-wrap: balance; letter-spacing: -.015em; }
