@@ -10,10 +10,10 @@ I started building it at WSU because opportunities were spread across too many p
 
 | Version | What it is | Where to find it |
 |---|---|---|
-| **December 2026 rebuild** | A new design built from scratch: a weekly action list, campus events, a longer-term list and a calendar. | Source in [`app/`](app/). It runs as a private prototype for now. |
+| **December 2026 rebuild** | A new design built from scratch: a weekly action list, campus events, a longer-term list and a calendar. | Live at [zorenramirez.github.io/SundayPlan](https://zorenramirez.github.io/SundayPlan/). Source in [`app/`](app/). |
 | **November 2026 pilot (0.3.x)** | The first working version: Google sign-in and cloud saves on a Mac. | [Archive](archive/2026-11-pilot/) |
 
-Next: a public website for the December version, then an iPhone app. [CHANGELOG.md](CHANGELOG.md) lists what changed and when.
+The live link is a test site. Your plan saves only in the browser you are using, and the Ask helper is hidden. Next: sign-in so a plan follows you between devices, then an iPhone app. [CHANGELOG.md](CHANGELOG.md) lists what changed and when.
 
 ## What the December version does
 
@@ -47,10 +47,17 @@ The refresh script downloads the public listings, sorts clubs by major, and tags
 | [`app/`](app/) | The app: `index.html`, `styles.css`, `app.js`, and the three data files it reads |
 | [`tools/refresh.py`](tools/refresh.py) | Rebuilds the club, event and internship data from the public sources |
 | [`tests/`](tests/) | Browser checks at laptop and phone sizes |
+| [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | Publishes `app/` to the live link every time `main` changes |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed and when |
 | [`archive/2026-11-pilot/`](archive/2026-11-pilot/) | The November pilot: source snapshots and its project record |
 
-## Run it
+## See a change live
+
+1. Change a file in `app/` and commit it to `main`. For the look, start with `app/styles.css`: the colors are named once near the top.
+2. Wait about a minute. The **Actions** tab shows a green check when the change is published.
+3. Reload [the live link](https://zorenramirez.github.io/SundayPlan/). If it still shows the old version, do a hard reload (Cmd+Shift+R on a Mac).
+
+## Run it on your own computer
 
 ```
 python3 -m http.server 8000 --directory app
@@ -64,9 +71,9 @@ To rebuild the data, run `python3 tools/refresh.py app/data`. To run the checks,
 
 | | |
 |---|---|
-| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the dark and light restyle. |
-| **Not yet tested** | The dark and light themes on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the first scheduled data refresh, and the app running on its own public address. |
-| **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. |
+| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the dark and light restyle. On December 6 the live link was opened in desktop Chrome, and This week, Clubs and Internships all loaded. |
+| **Not yet tested** | The dark and light themes on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the first scheduled data refresh, and the live link on a real phone. |
+| **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. The live link shows the data saved in this repository, so it does not refresh daily yet. |
 
 ## How it is built
 

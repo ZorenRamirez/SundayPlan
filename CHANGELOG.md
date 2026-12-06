@@ -6,6 +6,8 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 
 - Added a GitHub Actions workflow that publishes `app/` to GitHub Pages every time `main` changes
 - GitHub Pages was turned on for the repository, with GitHub Actions as its source
+- The app is live at https://zorenramirez.github.io/SundayPlan/. On that link a plan saves only in the browser, and the Ask helper is hidden
+- README: the live link, how to see a change live, and what was checked on it
 
 ## 2026-12-05 · Sundae name and a calm look with crimson highlights
 

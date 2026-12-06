@@ -3,6 +3,7 @@
 Rules for any AI agent, or person, changing this repository.
 
 - **What this is.** `app/` is the December 2026 rebuild. The app's working name is Sundae; older files and the repository name still say Sunday Plan. The live prototype is a Claude artifact, and `app/` mirrors its files. Change both together, or say which one is ahead.
+- **Publishing.** A push to `main` publishes `app/` to https://zorenramirez.github.io/SundayPlan/ in about a minute. That link is public. After you push, check the Actions tab for a green check, then look at your change on the link.
 - **One change at a time.** Small commits, each with a message that says what changed and why.
 - **Every change gets a changelog line** in `CHANGELOG.md`, under the date it was made.
 - **Only real work.** Do not create commits to make the activity graph look busy. No scheduled or filler commits.
