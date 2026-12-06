@@ -1,4 +1,4 @@
-/* Sunday Plan. Reads data/curated.json (hand-checked), data/involve.json (WSU Involve clubs and
+/* Sundae. Reads data/curated.json (hand-checked), data/involve.json (WSU Involve clubs and
    events) and data/jobs.json (employer internship postings). The last two are rebuilt daily. */
 (() => {
 'use strict';
@@ -273,8 +273,8 @@ function reminderOcc(it) { // undated things get a reminder at the weekly planni
   return null;
 }
 const calOcc = (it, i) => (i === 'r' || i == null ? occs(it)[0] || reminderOcc(it) : occs(it)[Number(i)]);
-const calTitle = (it, o) => (o.reminder ? 'Sunday Plan: ' + it.title : o.label && o.label !== it.title && !o.label.includes(it.title) ? `${o.label}: ${it.title}` : o.label || it.title);
-const calDetails = (it) => `${step(it)}\n\n${it.url || ''}\n\nFrom Sunday Plan. Confirm details with the organizer before you go.`;
+const calTitle = (it, o) => (o.reminder ? 'Sundae: ' + it.title : o.label && o.label !== it.title && !o.label.includes(it.title) ? `${o.label}: ${it.title}` : o.label || it.title);
+const calDetails = (it) => `${step(it)}\n\n${it.url || ''}\n\nFrom Sundae. Confirm details with the organizer before you go.`;
 function gcal(it, o) {
   const p = new URLSearchParams({ action: 'TEMPLATE', text: calTitle(it, o), details: calDetails(it), location: o.loc || '',
     dates: o.allDay ? `${cDate(o.s)}/${cDate(addDays(o.s, 1))}` : `${cTime(o.s)}/${cTime(o.e || new Date(+o.s + 36e5))}` });
@@ -285,7 +285,7 @@ function gcal(it, o) {
 const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function ics(entries) {
   const u = new Date(), stamp = `${u.getUTCFullYear()}${pad(u.getUTCMonth() + 1)}${pad(u.getUTCDate())}T${pad(u.getUTCHours())}${pad(u.getUTCMinutes())}00Z`;
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sunday Plan//EN', 'CALSCALE:GREGORIAN'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sundae//EN', 'CALSCALE:GREGORIAN'];
   for (const [it, o, rule] of entries) {
     L.push('BEGIN:VEVENT', `UID:${it.id}-${cDate(o.s)}@sundayplan`, 'DTSTAMP:' + stamp);
     if (o.allDay) L.push('DTSTART;VALUE=DATE:' + cDate(o.s), 'DTEND;VALUE=DATE:' + cDate(addDays(o.s, 1)));
@@ -316,7 +316,7 @@ async function saveIcs(name, data) {
     toast('Calendar file downloaded. Open it to add it to Apple Calendar.');
   } catch (e) { toast('Calendar files cannot be saved in this view.'); }
 }
-const fileName = (s) => 'Sunday Plan ' + String(s).replace(/[^A-Za-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) + '.ics';
+const fileName = (s) => 'Sundae ' + String(s).replace(/[^A-Za-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) + '.ics';
 
 // ---------- the week's plan ----------
 const MOVES = { light: 2, steady: 3, allin: 5 };
@@ -600,7 +600,7 @@ function vCalendar() {
       <div class="cal-head"><h2>${MONL[m]} ${y}</h2><button class="menu-btn" data-act="calmonth" data-v="-1" aria-label="Previous month"${canPrev ? '' : ' disabled'}>${ico('left')}</button><button class="menu-btn" data-act="calmonth" data-v="1" aria-label="Next month"${canNext ? '' : ' disabled'}>${ico('right')}</button></div>
       <div class="cal-grid">${cells}</div>
       <div class="btnrow"><span class="cchip mine">On your plan</span><span class="cchip date">Key dates that fit you</span>${onPlan ? `<button class="btn" data-act="exportall" style="margin-left:auto">${ico('cal')}Send my plan to Apple Calendar</button>` : ''}</div>
-      <p class="hint">This shows what is in Sunday Plan. It cannot read your own calendar, so use the calendar buttons to send things there.</p></section>
+      <p class="hint">This shows what is in Sundae. It cannot read your own calendar, so use the calendar buttons to send things there.</p></section>
     <section class="panel"><h2>${fmtDay(sd)} <small class="hint">${rel(sd)}</small></h2>
       ${x.mine.length ? `<div class="lab">On your plan<div class="list">${x.mine.map(planRow).join('')}</div></div>` : ''}
       ${x.dates.length ? `<div class="lab">Key dates that fit you<div class="list">${x.dates.map((c) => dl([c.it, c.o, c.i])).join('')}</div></div>` : ''}
@@ -675,7 +675,7 @@ function vSearch() {
 }
 
 // ---------- You ----------
-const SUM_IT = { id: 'weekly-review', title: 'Plan my week', url: '', step: 'Open Sunday Plan, check off what you did, and pick your actions for the week.', min: 15 };
+const SUM_IT = { id: 'weekly-review', title: 'Plan my week', url: '', step: 'Open Sundae, check off what you did, and pick your actions for the week.', min: 15 };
 function vYou() {
   const so = reminderOcc(SUM_IT), rule = 'FREQ=WEEKLY;BYDAY=' + BYDAY[Number(state.sumDay)];
   const tog = (k, v, l) => `<button class="pill" data-act="ptoggle" data-k="${k}" data-v="${esc(v)}" aria-pressed="${state[k].includes(v)}">${esc(l)}</button>`;
@@ -739,7 +739,7 @@ function sheet() {
 
 // ---------- Ask: a small helper that answers from the catalog (uses the viewer's own Claude) ----------
 const ASK = { fn: null, busy: false, turns: [], pending: null, ctl: null };
-const ASK_RULES = `You are the helper inside Sunday Plan, a weekly planner for Washington State University (Pullman) students. Answer the student's question in 2 to 5 short sentences of plain text. No markdown, no lists, no headings.
+const ASK_RULES = `You are the helper inside Sundae, a weekly planner for Washington State University (Pullman) students. Answer the student's question in 2 to 5 short sentences of plain text. No markdown, no lists, no headings.
 Use only the LISTINGS given with the question for facts about clubs, events, internships, programs and dates. Never invent a date, time, place, link or listing. If the answer is not in the listings, say you do not see it and point to the page of the app where they can look.
 When you name a listing, put its id token right after its title, exactly like this: FIRE Club [#fire-club]. To send them to a page, add a page token: [page:week], [page:list], [page:calendar], [page:clubs], [page:internships], [page:search] or [page:you].
 How the app works: This week shows a few actions picked for their major and year; they can add one to their week, swap it, or mark it done, and the sun on the cover rises as they finish. My List (its own page, also shown on This week) holds bigger things with later deadlines, like applications, with a countdown; they can add one, move it to this week, or mark it done. On the same page, On campus lists events day by day for two weeks with Free food and Fun stuff filters. Calendar is a month view of their plan and key dates. Clubs lists clubs tied to their major first and can filter by the days they are free. Internships shows programs built for their year and live postings. Search covers everything. You is where they change name, major, year, how many actions a week, and the weekly reminder. Every card has a calendar button for Google Calendar or Apple Calendar, and tapping a card opens its details.
@@ -826,7 +826,7 @@ const LIMITS = { clubs: 12, jobs: 15, ex: 18 };
 function shell() {
   const n = Object.values(state.list).filter((e) => !e.done && !e.later).length, nl = Object.values(state.list).filter((e) => !e.done && e.later).length;
   const badge = (v) => (v === 'week' ? n : v === 'list' ? nl : 0);
-  $('#bar').innerHTML = `<a class="brand" href="#week" aria-label="Sunday Plan, this week">${LOGO}<span>Sunday Plan</span></a>`
+  $('#bar').innerHTML = `<a class="brand" href="#week" aria-label="Sundae, this week">${LOGO}<span>Sundae</span></a>`
     + VIEWS.map(([v, l]) => `<a class="pill navpill" href="#${v}"${ui.view === v ? ' aria-current="page"' : ''}>${l}${badge(v) ? `<span class="n">${badge(v)}</span>` : ''}</a>`).join('')
     + (ASK.fn ? `<button class="pill askpill" data-act="askopen">${ico('spark')}Ask</button>` : '')
     + `<a class="pill" href="#search" aria-label="Search"${ui.view === 'search' ? ' aria-current="page"' : ''}>${ico('search')}</a><a class="pill you" href="#you" aria-label="You and settings">${esc((state.name || 'You')[0].toUpperCase())}</a>`;
@@ -918,13 +918,13 @@ document.addEventListener('click', (ev) => {
     case 'swap': state.swapped[id] = Date.now(); commit(); break;
     case 'never': state.dismissed[id] = 1; state.skips.push({ id, t: Date.now(), type: it && it.type, reason: 'Not interested' }); ui.open = null; toast('Got it. You will see less like this.'); commit(); break;
     case 'apple': { const o = it && calOcc(it, b.dataset.o); if (o) saveIcs(fileName(it.title), ics([[it, o]])); break; }
-    case 'applesum': { const o = reminderOcc(SUM_IT); if (o) saveIcs('Sunday Plan weekly reminder.ics', ics([[SUM_IT, { ...o, label: 'Plan my week' }, 'FREQ=WEEKLY;BYDAY=' + BYDAY[Number(state.sumDay)]]])); break; }
+    case 'applesum': { const o = reminderOcc(SUM_IT); if (o) saveIcs('Sundae weekly reminder.ics', ics([[SUM_IT, { ...o, label: 'Plan my week' }, 'FREQ=WEEKLY;BYDAY=' + BYDAY[Number(state.sumDay)]]])); break; }
     case 'copyask': { const t = $('#asktext').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('no clipboard'))).then(() => toast('Message copied')).catch(() => toast('Select the message and copy it')); break; }
     case 'go': location.hash = v; break;
     case 'pick': state[k] = k === 'year' || k === 'sumDay' ? Number(v) : v; commit(); break;
     case 'hday': ui.hDay = v; ui.hTab = 'you'; ui.hMore = true; ui.scrollTo = 'campus'; if (ui.view === 'week') route(); else location.hash = 'week'; break;
     case 'calmonth': { const now = new Date(), mo = ui.calMonth || new Date(now.getFullYear(), now.getMonth(), 1); ui.calMonth = new Date(mo.getFullYear(), mo.getMonth() + Number(v), 1); ui.calSel = ''; paint(); break; }
-    case 'exportall': { const E = Object.keys(state.list).filter((x) => !state.list[x].done).map((x) => BYID[x]).filter(Boolean).map((x) => [x, calOcc(x, 'r')]).filter((x) => x[1]); if (E.length) saveIcs('Sunday Plan my plan.ics', ics(E)); break; }
+    case 'exportall': { const E = Object.keys(state.list).filter((x) => !state.list[x].done).map((x) => BYID[x]).filter(Boolean).map((x) => [x, calOcc(x, 'r')]).filter((x) => x[1]); if (E.length) saveIcs('Sundae my plan.ics', ics(E)); break; }
     case 'askopen': askToggle(true); break;
     case 'askclose': askToggle(false); break;
     case 'asksugg': askSend(v); break;

@@ -1,6 +1,12 @@
 # Changelog
 
-What changed in Sunday Plan, newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
+What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
+
+## 2026-12-05 · Sundae name and sunset look
+
+**Name**
+
+- The app is called Sundae for now, a working name. The page title, logo text, Ask helper, calendar event text and downloaded calendar file names all changed. Saved plans are untouched: the storage key still says `sundayplan`
 
 ## 2026-12-05 · December rebuild
 
