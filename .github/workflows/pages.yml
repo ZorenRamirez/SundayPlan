@@ -1,10 +1,17 @@
-# Publishes the app/ folder to GitHub Pages every time main changes, and once a day.
-# The site address is https://zorenramirez.github.io/SundayPlan/
+# Publishes two things to GitHub Pages:
+#   the official version, from the main branch       https://zorenramirez.github.io/SundayPlan/
+#   Viktoria's preview, from the viktoria-design branch  https://zorenramirez.github.io/SundayPlan/viktoria/
+# It runs when main changes, when viktoria-design changes, and once a day.
+# It always runs from main, so only main's copy of this file decides what gets published.
 name: Publish site
 
 on:
   push:
     branches: [main]
+  workflow_run:
+    # "Preview changed" runs when viktoria-design changes. See preview-changed.yml.
+    workflows: ["Preview changed"]
+    types: [completed]
   schedule:
     # Every day at 12:17 UTC. In Pullman that is 4:17 am in winter and 5:17 am in summer.
     - cron: "17 12 * * *"
@@ -15,7 +22,7 @@ permissions:
   pages: write
   id-token: write
 
-# One publish at a time. A newer push waits for the running one to finish.
+# One publish at a time. A newer one waits for the running one to finish.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -27,21 +34,50 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout the official version (main)
         uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main
+      - name: Is there a preview branch?
+        id: preview
+        run: |
+          if git -C main ls-remote --exit-code --heads origin viktoria-design > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout Viktoria's version (viktoria-design)
+        if: steps.preview.outputs.exists == 'true'
+        uses: actions/checkout@v6
+        with:
+          ref: viktoria-design
+          path: preview
+      - name: Put both versions in one site folder
+        run: |
+          mkdir site
+          cp -r main/app/. site/
+          if [ -d preview/app ]; then
+            mkdir site/viktoria
+            cp -r preview/app/. site/viktoria/
+            # Mark the browser tab so the two versions are easy to tell apart.
+            sed -i 's#<title>#<title>Preview · #' site/viktoria/index.html
+          fi
       - name: Refresh clubs, events and internships
         # Fresh data goes into the published copy only. Nothing is committed.
-        # If a source fails, the script leaves that file alone, so the data
-        # saved in the repository is published instead.
-        continue-on-error: true
+        # If a source fails, the script leaves that file alone, so the saved data is published for it.
         timeout-minutes: 5
-        run: python3 tools/refresh.py app/data
+        run: |
+          python3 main/tools/refresh.py site/data || echo "::warning::The data refresh failed for at least one source. The saved data is published for it."
+          if [ -d site/viktoria/data ]; then
+            cp site/data/involve.json site/data/jobs.json site/viktoria/data/
+          fi
       - name: Setup Pages
         uses: actions/configure-pages@v5
-      - name: Upload the app folder
+      - name: Upload the site folder
         uses: actions/upload-pages-artifact@v4
         with:
-          path: app
+          path: site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

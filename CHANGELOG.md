@@ -11,6 +11,8 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 - The publish step now refreshes clubs, events and internships before it publishes, on every change to `main` and once a day at 12:17 UTC. The fresh data goes to the live link only. Nothing is committed
 - The first publish with the refresh step failed at the deploy step with "Deployment failed, try again later" and passed when re-run. The live link then served data built that day: 410 clubs, 193 events and 110 internship postings
 - README and CLAUDE.md: the refresh, what to do when a publish fails, and a rule to pull the newest `main` first
+- Viktoria has her own branch, `viktoria-design`, with its own live preview at https://zorenramirez.github.io/SundayPlan/viktoria/. The official link still shows only `main`. Her work reaches `main` through a pull request
+- The publish workflow now builds both versions. A small second workflow, "Preview changed", wakes it when her branch changes, so publishing always runs from `main`
 
 ## 2026-12-05 · Sundae name and a calm look with crimson highlights
 

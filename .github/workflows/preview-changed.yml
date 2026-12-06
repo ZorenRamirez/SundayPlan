@@ -1,0 +1,16 @@
+# Runs when Viktoria's branch changes. It publishes nothing itself.
+# Its only job is to wake up "Publish site", which always runs from main
+# and rebuilds her preview at https://zorenramirez.github.io/SundayPlan/viktoria/
+name: Preview changed
+
+on:
+  push:
+    branches: [viktoria-design]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "viktoria-design changed. Publish site will rebuild the preview."
