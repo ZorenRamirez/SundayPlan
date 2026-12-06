@@ -1,10 +1,13 @@
-# Publishes the app/ folder to GitHub Pages every time main changes.
+# Publishes the app/ folder to GitHub Pages every time main changes, and once a day.
 # The site address is https://zorenramirez.github.io/SundayPlan/
 name: Publish site
 
 on:
   push:
     branches: [main]
+  schedule:
+    # Every day at 12:17 UTC. In Pullman that is 4:17 am in winter and 5:17 am in summer.
+    - cron: "17 12 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +29,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Refresh clubs, events and internships
+        # Fresh data goes into the published copy only. Nothing is committed.
+        # If a source fails, the script leaves that file alone, so the data
+        # saved in the repository is published instead.
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python3 tools/refresh.py app/data
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload the app folder
