@@ -3,11 +3,12 @@
 Rules for any AI agent, or person, changing this repository.
 
 - **What this is.** `app/` is the December 2026 rebuild. The app's working name is Sundae; older files and the repository name still say Sunday Plan. The live prototype is a Claude artifact, and `app/` mirrors its files. Change both together, or say which one is ahead.
-- **Publishing.** A push to `main` publishes `app/` to https://zorenramirez.github.io/SundayPlan/ in about a minute. That link is public. After you push, check the Actions tab for a green check, then look at your change on the link. If the Deploy step fails with "try again later", re-run the job.
+- **Publishing.** There are two public links. `main` publishes `app/` to https://zorenramirez.github.io/SundayPlan/ (the official version). `viktoria-design` publishes its `app/` to https://zorenramirez.github.io/SundayPlan/viktoria/ (Viktoria's preview). Each updates a minute or two after a push. After you push, check the Actions tab for a green check on "Publish site", then look at your change on the right link. If the Deploy step fails with "try again later", re-run the job.
 - **Fresh data on the link.** The same workflow runs `tools/refresh.py` before it publishes, on every push and once a day. It never commits the result, so `involve.json` and `jobs.json` in the repository are an older snapshot.
 - **Start from the newest `main`.** More than one person, each with their own AI tools, changes this repository. Pull before you change anything.
+- **Viktoria's branch.** Viktoria's work goes on `viktoria-design`, never straight to `main`. It reaches `main` only through a pull request that Zoren and Viktoria merge together. On that branch, log each change in `VIKTORIA-CHANGES.md` (create it if it is missing) instead of `CHANGELOG.md`, so the two branches do not collide. Those lines move into the changelog when the branch is merged. Do not change `.github/workflows/` on that branch: only `main`'s copy of "Publish site" decides what gets published.
 - **One change at a time.** Small commits, each with a message that says what changed and why.
-- **Every change gets a changelog line** in `CHANGELOG.md`, under the date it was made.
+- **Every change gets a changelog line** in `CHANGELOG.md`, under the date it was made. On `viktoria-design`, use `VIKTORIA-CHANGES.md` as described above.
 - **Only real work.** Do not create commits to make the activity graph look busy. No scheduled or filler commits.
 - **Test before committing.** Serve `app/` on port 8765, then run `python3 tests/run.py` and `python3 tests/mobile.py`. Both must end with `"errors": []`.
 - **Say what was not tested.** Keep the "What is tested and what is not" table in the README honest.

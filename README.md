@@ -47,17 +47,29 @@ The refresh script downloads the public listings, sorts clubs by major, and tags
 | [`app/`](app/) | The app: `index.html`, `styles.css`, `app.js`, and the three data files it reads |
 | [`tools/refresh.py`](tools/refresh.py) | Rebuilds the club, event and internship data from the public sources |
 | [`tests/`](tests/) | Browser checks at laptop and phone sizes |
-| [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | Publishes `app/` to the live link, with fresh data, every time `main` changes and once a day |
+| [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | Publishes the official version and Viktoria's preview, with fresh data, when either branch changes and once a day |
+| [`.github/workflows/preview-changed.yml`](.github/workflows/preview-changed.yml) | Wakes the publish step when `viktoria-design` changes |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed and when |
 | [`archive/2026-11-pilot/`](archive/2026-11-pilot/) | The November pilot: source snapshots and its project record |
 
-## See a change live
+## Two live links
 
-1. Change a file in `app/` and commit it to `main`. For the look, start with `app/styles.css`: the colors are named once near the top.
-2. Wait about a minute. The **Actions** tab shows a green check when the change is published.
-3. Reload [the live link](https://zorenramirez.github.io/SundayPlan/). If it still shows the old version, do a hard reload (Cmd+Shift+R on a Mac).
+| Link | Shows | Changes when |
+|---|---|---|
+| [Official](https://zorenramirez.github.io/SundayPlan/) | The `main` branch | A change is merged or committed to `main` |
+| [Viktoria's preview](https://zorenramirez.github.io/SundayPlan/viktoria/) | The `viktoria-design` branch | Viktoria commits to her branch |
 
-If the publish shows a red X instead, open it and choose **Re-run jobs**. One publish on December 6 failed with "Deployment failed, try again later" and passed on the second try.
+Both get fresh data on every publish and once a day. Nothing on the preview changes the official link. The preview's browser tab is titled "Preview · Sundae" so the two are easy to tell apart. In the same browser the two links share one saved plan.
+
+To see a change on the preview:
+
+1. Change a file in `app/` on the `viktoria-design` branch and commit it. For the look, start with `app/styles.css`: the colors are named once near the top.
+2. Wait a minute or two. In the **Actions** tab, "Preview changed" runs first, then "Publish site". A green check on "Publish site" means it is live.
+3. Reload the preview link. If it still shows the old version, do a hard reload (Cmd+Shift+R on a Mac).
+
+To bring her work into the official version, open a pull request from `viktoria-design` into `main`, look at it together, and merge it. The official link updates about a minute later.
+
+If a publish shows a red X instead, open it and choose **Re-run jobs**. One publish on December 6 failed with "Deployment failed, try again later" and passed on the second try.
 
 ## Run it on your own computer
 
@@ -73,8 +85,8 @@ To rebuild the data, run `python3 tools/refresh.py app/data`. To run the checks,
 
 | | |
 |---|---|
-| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the dark and light restyle. On December 6 the live link was opened in desktop Chrome, and This week, Clubs and Internships all loaded. The refresh step ran on GitHub that day and the live link served data built minutes earlier. |
-| **Not yet tested** | The dark and light themes on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the daily scheduled publish on GitHub (the first run is due December 7), and the live link on a real phone. |
+| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the dark and light restyle. On December 6 the live link was opened in desktop Chrome, and This week, Clubs and Internships all loaded. The refresh step ran on GitHub that day and the live link served data built minutes earlier. The preview link loaded from the `viktoria-design` branch with its own tab title, while the official link stayed on `main`. |
+| **Not yet tested** | The dark and light themes on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the daily scheduled publish on GitHub (the first run is due December 7), the live link on a real phone, and a change made on `viktoria-design` that differs from `main` (so far the two branches hold the same app). |
 | **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. The data files in this repository are an older snapshot, because the daily refresh publishes fresh data without committing it. GitHub pauses scheduled runs in a public repository after 60 days with no activity. |
 
 ## How it is built
