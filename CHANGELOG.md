@@ -2,8 +2,9 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
-## 2026-12-07 · Links out to Handshake and the career center
+## 2026-12-07 · Handshake links and a shorter home cover
 
+- The home cover is shorter so this week's actions show without scrolling. The greeting is smaller and sits on one line on a laptop, the progress chips sit beside the year and major line, and the sun and hills are smaller. On a 1288 by 725 laptop screen the first action card went from 136 of its 349 pixels showing to 333. The titles on the other pages came down to the same size so the home page is not the odd one out
 - The Internships page ends with "See more on Handshake": links to WSU Handshake's jobs and career events, and to the career center's public calendar. A student signs in to Handshake with their own WSU account
 - The app does not read Handshake or the career center's site. Handshake's data is only available through the career center, and the career center site's terms ask for written permission before its content is reused for commercial purposes. Both are being asked for by email. Until there is a yes, these are links only
 

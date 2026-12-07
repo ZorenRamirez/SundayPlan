@@ -564,10 +564,9 @@ function vWeek() {
   const O = ongoing(), og = [...O.mine, ...O.sugg], st = streak();
   return cover({
     eyebrow: `${DOWL[now.getDay()]}, ${MONL[now.getMonth()]} ${now.getDate()} · WSU Pullman`,
-    h1: complete ? 'Week complete.' : state.name ? `Hi ${esc(state.name)}.<br>Here's your week.` : "Here's your week.",
-    lead: madlib('Picked for a'),
-    extra: `<div class="cover-stats"><span><b>${M.done.length} of ${M.total}</b> actions done</span><span><b>${st}</b>-week streak</span></div>
-      ${state.welcome ? `<div class="hello"><input id="wname" placeholder="Your first name" value="${esc(state.name)}" aria-label="Your first name" maxlength="40"><button data-act="savename">That's me</button></div>` : ''}`,
+    h1: complete ? 'Week complete.' : state.name ? `Hi ${esc(state.name)}. <span class="nw">Here's your week.</span>` : "Here's your week.",
+    lead: `<div class="cover-row">${madlib('Picked for a')}<div class="cover-stats"><span><b>${M.done.length} of ${M.total}</b> actions done</span><span><b>${st}</b>-week streak</span></div></div>`,
+    extra: `${state.welcome ? `<div class="hello"><input id="wname" placeholder="Your first name" value="${esc(state.name)}" aria-label="Your first name" maxlength="40"><button data-act="savename">That's me</button></div>` : ''}`,
   }) + `<div class="wrap">
     <section class="block"><div class="block-head"><h2>This week's actions</h2><small>${state.away ? 'You are away, so campus actions are paused' : `${M.target} a week · change it in You`}</small></div>
       <div class="moves">${M.all.map(moveCard).join('') || '<p class="empty">No actions fit right now. Open You and turn on more kinds of things.</p>'}</div></section>
