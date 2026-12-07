@@ -2,6 +2,14 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-07 · Apple Calendar that opens on an iPhone
+
+- On the public link, the Apple Calendar button on a campus event is now a link to a ready-made calendar file. iPhone Safari opens that straight into Add to Calendar. Before, the file was made inside the page, which Safari on a phone does not reliably hand to Calendar
+- The publish step builds those files with the new `tools/make_ics.py`, one per event, after it refreshes the data. They are not committed. If that step fails, the app falls back to making the file in the page
+- Calendar files now carry the Pacific time zone rules and keep every line within the length the format allows
+- A few WSU Involve listings end on a later day than they start, such as a 90-minute recital listed as ending the next night. The When line and the calendar entry now cover the first day only, and the details say what the listing shows
+- Not done, and why: reading clubs' Instagram posts automatically (Instagram does not allow it), and writing to Apple Calendar without a file (Apple has no web service for that)
+
 ## 2026-12-07 · Cleaner cards, new tabs, club Instagram links
 
 - Events no longer show a guessed length such as "About 120 min" on their card or in their details. An event already shows its date and time

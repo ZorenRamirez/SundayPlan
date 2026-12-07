@@ -73,6 +73,14 @@ jobs:
           if [ -d site/viktoria/data ]; then
             cp site/data/involve.json site/data/jobs.json site/viktoria/data/
           fi
+      - name: Make a calendar file for each campus event
+        # iPhone Safari opens a link to a real .ics file straight into Add to Calendar.
+        run: |
+          # If this fails, the app falls back to making the file in the page, so the publish still goes out.
+          python3 main/tools/make_ics.py site/data/involve.json site/ics || echo "::warning::Calendar files were not built for the official version."
+          if [ -d site/viktoria/data ]; then
+            python3 main/tools/make_ics.py site/viktoria/data/involve.json site/viktoria/ics || echo "::warning::Calendar files were not built for the preview."
+          fi
       - name: Add a file that proves this publish
         run: date -u +"%Y-%m-%dT%H:%M:%SZ" > "site/publish-check-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.txt"
       - name: Setup Pages

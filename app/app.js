@@ -123,9 +123,13 @@ function initCapabilities() {
 
 // ---------- catalog ----------
 let ITEMS = [], BYID = {}, META = {}, loaded = false;
+// Ids of campus events that have a ready-made calendar file on this host. The public site builds one per event
+// when it publishes (tools/make_ics.py). Here and inside Claude the list is empty, and the file is made in the page.
+let ICS_FILES = new Set();
 async function loadData() {
-  const get = async (f) => { try { const r = await fetch('data/' + f); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { return null; } };
-  const [cur, inv, jobs] = await Promise.all([get('curated.json'), get('involve.json'), get('jobs.json')]);
+  const get = async (f) => { try { const r = await fetch(f); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { return null; } };
+  const [cur, inv, jobs, icsIds] = await Promise.all([get('data/curated.json'), get('data/involve.json'), get('data/jobs.json'), get('ics/index.json')]);
+  ICS_FILES = new Set(Array.isArray(icsIds) ? icsIds : []);
   const invRows = inv ? inv.slice(1) : [];
   const invById = {};
   invRows.forEach((r) => { invById[r.id] = r; });
@@ -176,8 +180,12 @@ function occs(it) { // upcoming dated occurrences
   if (memoOcc.has(it.id)) return memoOcc.get(it.id);
   const out = [], now = new Date(), t0 = dayStart(now);
   if (it.type === 'event' && it.start) {
-    const s = P(it.start), e = it.end ? P(it.end) : null;
-    if ((e || s) >= now) out.push({ s, e, label: it.title, loc: it.loc });
+    const s = P(it.start), end = it.end ? P(it.end) : null;
+    let e = end, thru = null;
+    // A few WSU Involve listings end on a later day (a wrong end date, or a table that runs several days). The When line
+    // and the calendar entry cover the first day only, and the details say what the listing shows. tools/make_ics.py does the same.
+    if (end && end - s > 864e5) { thru = end; e = new Date(s); e.setHours(end.getHours(), end.getMinutes(), 0, 0); if (e <= s) e = null; }
+    if ((end || s) >= now) out.push({ s, e, thru, label: it.title, loc: it.loc });
   }
   for (const d of it.dates || []) {
     const s = P(d.date + (d.start ? 'T' + d.start : ''));
@@ -286,10 +294,15 @@ function gcal(it, o) {
   if (o.weekly) p.set('recur', 'RRULE:FREQ=WEEKLY;BYDAY=' + o.weekly.map((d) => BYDAY[d]).join(','));
   return 'https://calendar.google.com/calendar/render?' + p.toString();
 }
+// The Pacific time zone rules, so a calendar app does not have to guess what "America/Los_Angeles" means.
+const ICS_TZ = ['BEGIN:VTIMEZONE', 'TZID:America/Los_Angeles', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:-0800', 'TZOFFSETTO:-0700', 'TZNAME:PDT', 'DTSTART:19700308T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU', 'END:DAYLIGHT',
+  'BEGIN:STANDARD', 'TZOFFSETFROM:-0700', 'TZOFFSETTO:-0800', 'TZNAME:PST', 'DTSTART:19701101T020000', 'RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU', 'END:STANDARD', 'END:VTIMEZONE'];
+// The calendar format wants lines of at most 75 bytes. A longer line continues on the next one after a space.
+const icsFold = (l) => { const enc = new TextEncoder(), out = []; let cur = '', n = 0; for (const ch of l) { const b = enc.encode(ch).length; if (n + b > 74) { out.push(cur); cur = ' '; n = 1; } cur += ch; n += b; } out.push(cur); return out.join('\r\n'); };
 const icsEsc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function ics(entries) {
   const u = new Date(), stamp = `${u.getUTCFullYear()}${pad(u.getUTCMonth() + 1)}${pad(u.getUTCDate())}T${pad(u.getUTCHours())}${pad(u.getUTCMinutes())}00Z`;
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sundae//EN', 'CALSCALE:GREGORIAN'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sundae//EN', 'CALSCALE:GREGORIAN', ...ICS_TZ];
   for (const [it, o, rule] of entries) {
     L.push('BEGIN:VEVENT', `UID:${it.id}-${cDate(o.s)}@sundayplan`, 'DTSTAMP:' + stamp);
     if (o.allDay) L.push('DTSTART;VALUE=DATE:' + cDate(o.s), 'DTEND;VALUE=DATE:' + cDate(addDays(o.s, 1)));
@@ -303,7 +316,7 @@ function ics(entries) {
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');
-  return L.join('\r\n');
+  return L.map(icsFold).join('\r\n') + '\r\n';
 }
 async function saveIcs(name, data) {
   await CAP.ready;
@@ -445,9 +458,14 @@ const addBtn = (it) => { // Add, or once it is on the plan, a small menu with Ma
     <button data-act="done" data-id="${id}">${e.done ? 'Not done yet' : 'Mark done'}</button>${e.done ? '' : `<button data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}
     <button data-act="remove" data-id="${id}">Remove from ${where}</button></div></details>`;
 };
+// The Apple Calendar control. Where a ready-made file exists it is a plain link, which iPhone Safari opens straight
+// into Add to Calendar. Otherwise it is a button that makes the file in the page.
+const appleCtl = (it, i, label, cls) => (it.type === 'event' && ICS_FILES.has(it.id)
+  ? `<a${cls ? ` class="${cls}"` : ''} href="ics/${esc(it.id)}.ics">${label}</a>`
+  : `<button${cls ? ` class="${cls}"` : ''} data-act="apple" data-id="${esc(it.id)}" data-o="${i}">${label}</button>`);
 function calMenu(it, i = 'r') {
   const o = it.gone ? null : calOcc(it, i);
-  return o ? `<details class="menu"><summary aria-label="Add to calendar: ${esc(it.title)}">${ico('cal')}</summary><div class="menu-list"><a href="${esc(gcal(it, o))}" target="_blank" rel="noopener">Google Calendar</a><button data-act="apple" data-id="${esc(it.id)}" data-o="${i}">Apple Calendar</button></div></details>` : '';
+  return o ? `<details class="menu"><summary aria-label="Add to calendar: ${esc(it.title)}">${ico('cal')}</summary><div class="menu-list"><a href="${esc(gcal(it, o))}" target="_blank" rel="noopener">Google Calendar</a>${appleCtl(it, i, 'Apple Calendar')}</div></details>` : '';
 }
 const pills = (key, opts) => `<div class="pills" role="group">${opts.map(([v, l]) => `<button class="pill" data-act="set" data-k="${key}" data-v="${esc(v)}" aria-pressed="${String(ui[key] == null ? '' : ui[key]) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
 const moreBtn = (k, shown, total) => (shown < total ? `<div class="more"><button class="btn" data-act="more" data-k="${k}">Show more (${total - shown} left)</button></div>` : '');
@@ -721,7 +739,7 @@ function sheet() {
   if (!it) { wrap.hidden = true; $('#scrim').hidden = true; return; }
   const [tone, icon] = look(it), O = it.gone ? [] : occs(it), e = state.list[it.id], id = esc(it.id);
   const facts = [];
-  if (it.type === 'event' && O[0]) facts.push(['When', `${fmtDay(O[0].s)}, ${fmtTime(O[0].s)}${O[0].e ? ' to ' + fmtTime(O[0].e) : ''} (${rel(O[0].s)})`]);
+  if (it.type === 'event' && O[0]) facts.push(['When', `${fmtDay(O[0].s)}, ${fmtTime(O[0].s)}${O[0].e ? ' to ' + fmtTime(O[0].e) : ''} (${rel(O[0].s)})${O[0].thru ? `. WSU Involve lists it through ${fmtDay(O[0].thru)}, so check the listing.` : ''}`]);
   if (it.loc) facts.push([it.sub === 'posting' ? 'Location' : 'Where', it.loc]);
   if (it.meet) facts.push(['Meets', it.meet + (it.where ? ' · ' + it.where : '')]);
   if (it.members) facts.push(['Members', it.members + ' on WSU Involve']);
@@ -730,7 +748,7 @@ function sheet() {
   if (it.posted) facts.push(['Updated', fmtDay(P(it.posted))]);
   if (it.src === 'curated') facts.push(['Cost', it.cost === 'paid' ? 'Costs money. Compare the price first.' : 'Free']);
   const rem = !O.length && !it.gone ? reminderOcc(it) : null;
-  const calRow = (o, i, title, sub) => `<div class="calrow"><div><strong>${esc(title)}</strong><span>${esc(sub)}</span></div><a class="btn" href="${esc(gcal(it, o))}" target="_blank" rel="noopener">Google</a><button class="btn" data-act="apple" data-id="${id}" data-o="${i}">Apple</button></div>`;
+  const calRow = (o, i, title, sub) => `<div class="calrow"><div><strong>${esc(title)}</strong><span>${esc(sub)}</span></div><a class="btn" href="${esc(gcal(it, o))}" target="_blank" rel="noopener">Google</a>${appleCtl(it, i, 'Apple', 'btn')}</div>`;
   el.className = 'sheet t-' + tone;
   el.innerHTML = `<header class="sheet-band"><button class="close" data-act="close" aria-label="Close">${ico('x')}</button><span class="eyebrow">${kindLabel(it)}</span><h2>${esc(it.title)}</h2>${it.org ? `<p>${esc(it.org)}</p>` : ''}${big(icon)}</header>
     <div class="sheet-body"><div class="badges">${badges(it, 5)}</div>${it.sum ? `<p>${esc(it.sum)}</p>` : ''}
