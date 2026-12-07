@@ -1,6 +1,6 @@
 # Sundae
 
-Formerly Sunday Plan. Sundae is a working name, so the repository is still called SundayPlan.
+Sundae is the app's name going forward. It was called Sunday Plan until December 2026, which is why the repository address still says SundayPlan.
 
 A planner for Washington State University students. It turns clubs, events and internships into a short list of actions for the week, matched to your major and year.
 
@@ -23,6 +23,7 @@ The live link is a test site. Your plan saves only in the browser you are using,
 - **Calendar.** A month view of everything on your plan.
 - **Clubs and Internships.** As of December 5, 2026: 410 WSU clubs, 199 campus events and 110 internship postings.
 - **Calendar adds.** Google Calendar by link, Apple Calendar by file.
+- **Club Instagram links.** Shown when the club's own WSU Involve page lists one: 51 of 410 clubs on December 7, 2026.
 
 ## How it works
 
@@ -85,9 +86,9 @@ To rebuild the data, run `python3 tools/refresh.py app/data`. To run the checks,
 
 | | |
 |---|---|
-| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the dark and light restyle. On December 6 the live link was opened in desktop Chrome, and This week, Clubs and Internships all loaded. The refresh step ran on GitHub that day and the live link served data built minutes earlier. The preview link loaded from the `viktoria-design` branch with its own tab title, while the official link stayed on `main`. Viktoria's first change (the crimson switched to light blue) showed on her preview and not on the official link. |
+| **Tested** | Automated browser checks passed on the December 5 build at laptop and phone sizes, including after the Sundae rename and the dark and light restyle. On December 6 the live link was opened in desktop Chrome, and This week, Clubs and Internships all loaded. The refresh step ran on GitHub that day and the live link served data built minutes earlier. The preview link loaded from the `viktoria-design` branch with its own tab title, while the official link stayed on `main`. Viktoria's first change (the crimson switched to light blue) showed on her preview and not on the official link. On December 7 the checks passed again with the check-off button, the new tabs and the club Instagram links, and those three were also looked at by eye in dark mode at laptop and phone sizes. |
 | **Not yet tested** | The dark and light themes on every screen by eye (This week was checked in light, dark and phone views), the Apple Calendar file on a phone, the daily scheduled publish on GitHub (the first run is due December 7), the live link on a real phone, and merging `viktoria-design` into `main` through a pull request. |
-| **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. The data files in this repository are an older snapshot, because the daily refresh publishes fresh data without committing it. GitHub pauses scheduled runs in a public repository after 60 days with no activity. |
+| **Known limits** | A food tag does not promise the food is free. Major matching is keyword based. Always confirm details with the organizer. The app cannot read Instagram posts, so a club's last-minute change shows here only after the club updates its WSU Involve page. The data files in this repository are an older snapshot, because the daily refresh publishes fresh data without committing it. GitHub pauses scheduled runs in a public repository after 60 days with no activity. |
 
 ## How it is built
 

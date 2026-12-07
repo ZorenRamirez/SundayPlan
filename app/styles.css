@@ -75,6 +75,16 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
 .pill { background: var(--card); }
 .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--cover); color: var(--cover-ink); border-color: var(--cover); }
 .pill .n { background: var(--muted); color: var(--ground); border-radius: 99px; font-size: 12px; padding: 0 7px; font-variant-numeric: tabular-nums; }
+/* Page tabs: one rounded track, with the current page filled in */
+.tabs { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--soft); }
+.tab { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-size: 14.5px; font-weight: 700; color: var(--body); white-space: nowrap; transition: background .15s, color .15s; }
+.tab:hover { color: var(--ink); background: var(--line); }
+.tab:active { transform: scale(.97); }
+.tab[aria-current="page"] { background: var(--cover); color: var(--cover-ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.tab .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--cover); color: var(--cover-ink); font-size: 12px; font-weight: 800; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+.tab[aria-current="page"] .n { background: rgba(255, 255, 255, .28); color: inherit; }
+.iconbtn { width: 40px; height: 40px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; color: var(--body); text-decoration: none; transition: background .15s, color .15s; }
+.iconbtn:hover, .iconbtn[aria-current="page"] { background: var(--soft); color: var(--ink); }
 .you { width: 40px; height: 40px; padding: 0; justify-content: center; background: var(--cover); border-color: var(--cover); color: var(--cover-ink); font: 800 16px var(--display); }
 
 /* ---------- cover ---------- */
@@ -150,10 +160,21 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
 .btn:active { transform: scale(.96); }
 .btn.dark { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .btn.go { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); }
-/* "Mark done" is a to-do: an empty ring that only turns green once it is actually done */
-.btn.todo { background: var(--ink); border-color: var(--ink); color: var(--ground); }
-.btn.todo .ring { width: 17px; height: 17px; border: 2.2px solid currentColor; border-radius: 50%; flex: none; }
-.btn.todo:hover { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); }
+/* The check-off control: a round box that fills in once the action is done */
+.check { display: inline-flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 16px 0 9px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 700; font-size: 14.5px; cursor: pointer; transition: border-color .15s, background .15s; }
+.check .box { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ok); display: grid; place-items: center; flex: none; color: transparent; transition: background .15s, color .15s, transform .15s; }
+.check .box svg { width: 14px; height: 14px; stroke-width: 3.2; }
+.check small { font-weight: 600; font-size: 12.5px; color: var(--muted); margin-left: -3px; }
+/* The preview of the check is for a mouse only. On a phone, hover sticks after a tap and would look half done. */
+@media (hover: hover) {
+  .check:hover { border-color: var(--ok); }
+  .check:hover .box { color: var(--ok); }
+  .check.on:hover { border-color: var(--line); }
+  .check.on:hover .box { color: var(--ok-ink); }
+}
+.check:active .box { transform: scale(.86); }
+.check.on { background: var(--ok-tint); border-color: transparent; }
+.check.on .box { background: var(--ok); color: var(--ok-ink); animation: pop .4s; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
 .badges { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -249,6 +270,7 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
 .og .dl-main { flex: 1 1 260px; }
 .og-side { display: flex; gap: 6px; align-items: center; margin-left: auto; }
 .og-side .btn { min-height: 38px; padding: 0 13px; font-size: 14px; }
+.og-side .check { min-height: 38px; padding-right: 13px; font-size: 14px; }
 .og-next { color: var(--body) !important; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .dl.suggested { border-style: dashed; border-width: 1.5px; }
 .dl.done .dl-n { background: var(--ok); color: var(--ok-ink); }
@@ -267,8 +289,11 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
 .oc-blurb { color: var(--body); font-size: 15px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .oc-meta { display: flex; gap: 7px; align-items: flex-start; color: var(--accent); font-size: 13.5px; font-weight: 700; }
 .oc-meta svg { width: 15px; height: 15px; margin-top: 2px; }
-.oc-foot { margin-top: auto; padding-top: 4px; display: flex; gap: 8px; align-items: center; }
-.oc-n { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 600; }
+.oc-ig { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 700; text-decoration: none; color: var(--body); white-space: nowrap; }
+.oc-ig:hover { border-color: var(--ink); color: var(--ink); }
+.oc-ig svg { width: 14px; height: 14px; }
+.oc-foot { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.oc-n { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .post { align-items: center; }
 .mono { flex: none; width: 46px; height: 46px; border-radius: 13px; background: var(--band); color: var(--band-ink); display: grid; place-items: center; font: 800 21px var(--display); }
 .iconlink { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); }
@@ -377,7 +402,7 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
   .bar-in { padding: 8px 16px; flex-wrap: nowrap; }
   .brand span { overflow: hidden; text-overflow: ellipsis; }
   .brand { min-width: 0; }
-  .navpill { display: none; }
+  .tabs { display: none; }
   .tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 14; background: var(--card); border-top: 1px solid var(--line); padding: 6px 4px max(22px, env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px rgba(0, 0, 0, .1); }
   .tabbar a { position: relative; display: grid; justify-items: center; gap: 3px; padding: 7px 0 5px; border-radius: 14px; text-decoration: none; color: var(--muted); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
   .tabbar svg { width: 23px; height: 23px; }
@@ -398,14 +423,14 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
   .move-body { padding: 18px; gap: 11px; }
   .move h3 { font-size: 25px; }
   .move-next { font-size: 16px; }
-  .move .btnrow .btn { min-height: 46px; }
+  .move .btnrow .btn, .move .btnrow .check { min-height: 46px; }
   .oc-blurb { font-size: 16px; }
   .oc-top strong { font-size: 24px; }
   .add { min-height: 42px; }
   .ev-side .add { width: 42px; }
   .pills .pill { min-height: 40px; padding: 0 15px; font-size: 14.5px; }
   .og-side { width: 100%; margin-left: 78px; }
-  .og-side .btn { min-height: 42px; }
+  .og-side .btn, .og-side .check { min-height: 42px; }
   .dl-txt strong { font-size: 17.5px; }
   .dl-txt em { font-size: 14.5px; }
   .block { gap: 18px; }

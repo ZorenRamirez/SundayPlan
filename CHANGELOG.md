@@ -1,6 +1,17 @@
 # Changelog
 
-What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
+What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
+
+## 2026-12-07 · Cleaner cards, new tabs, club Instagram links
+
+- Events no longer show a guessed length such as "About 120 min" on their card or in their details. An event already shows its date and time
+- A plain Add on a club, internship or program now saves it to My List. Before, it went into this week's actions. Events still go by their date, and "Add to my week" on a suggested action is unchanged
+- Mark done was redesigned as a check-off: a round box that fills in green when the action is done, with Undo beside it. It is the same control on action cards, in My List and in the details panel
+- The page tabs at the top are now one rounded track with the current page filled in, and search is a plain icon button
+- Clubs link to their Instagram when the club's own WSU Involve page lists one (51 of 410 clubs on this day). The refresh script reads the handle from the listing and never guesses one
+- The name Sundae is now used throughout the README, this changelog and the working rules. The repository address still says SundayPlan
+- Working rule changed: group a sitting's changes into one commit instead of one commit per change
+- One browser check looked for a calendar day with exactly 14 campus events, so it broke when the data changed. It now picks the first day that has campus events
 
 ## 2026-12-06 · A public test link
 
@@ -40,7 +51,7 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 
 ## 2026-12-05 · December rebuild
 
-Sunday Plan was rebuilt from scratch with Claude. The idea is the same. The design and the code are new.
+The app, then called Sunday Plan, was rebuilt from scratch with Claude. The idea is the same. The design and the code are new.
 
 **New**
 

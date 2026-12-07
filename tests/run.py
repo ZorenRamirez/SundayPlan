@@ -47,7 +47,7 @@ async def main():
         out['cal_days']=await pg.locator('.cal-day').count(); out['cal_mine_chips']=await pg.locator('.cchip.mine').count()
         await pg.click('.cal-day:has-text("9") >> nth=0'); out['cal_panel']=await pg.inner_text('.calwrap .panel h2')
         await pg.screenshot(path='tests/shots/3-calendar.png')
-        await pg.click('.cal-day:has-text("14 on campus")'); await pg.click('[data-act="hday"]'); await pg.wait_for_selector('#campus'); out['hday_jump']=[await pg.evaluate('location.hash'), await pg.locator('#campus .ev').count(), await pg.inner_text('#campus .daypill[aria-pressed="true"] b')]
+        await pg.click('.cal-day:has-text("on campus") >> nth=0'); await pg.click('[data-act="hday"]'); await pg.wait_for_selector('#campus'); out['hday_jump']=[await pg.evaluate('location.hash'), await pg.locator('#campus .ev').count(), await pg.inner_text('#campus .daypill[aria-pressed="true"] b')]
         await pg.goto(URL+'#calendar'); await pg.wait_for_selector('.cal-grid')
         await pg.click('[data-act="calmonth"][data-v="1"]'); out['cal_next']=await pg.inner_text('.cal-head h2'); out['cal_date_chips_next']=await pg.locator('.cchip.date').count()
         # ask

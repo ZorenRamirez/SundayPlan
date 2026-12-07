@@ -54,6 +54,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
 const ico = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"${n === 'dots' ? ' style="stroke-width:3"' : ''}><path d="${ICONS[n]}"/></svg>`;
+// The check-off control: a round box that fills in once the action is done. Tapping it again undoes it.
+const checkBtn = (id, label, on, aria) => `<button class="check${on ? ' on' : ''}" data-act="done" data-id="${id}" aria-pressed="${on ? 'true' : 'false'}"${aria ? ` aria-label="${aria}"` : ''}><i class="box">${ico('check')}</i><span>${on ? 'Done' : label}</span>${on ? '<small>Undo</small>' : ''}</button>`;
 const P = (s) => { const [d, t = '00:00'] = s.split('T'); const [y, mo, dd] = d.split('-').map(Number); const [h, mi] = t.split(':').map(Number); return new Date(y, mo - 1, dd, h, mi); };
 const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes());
@@ -257,6 +259,8 @@ function mins(it) {
   if (it.type === 'club' || it.type === 'service') return it.meet ? 60 : 10;
   return 30;
 }
+// The small line under "Next step". An event already shows its date and time, so a guessed length is left out there.
+const nextNote = (it) => [it.type === 'event' ? '' : `About ${mins(it)} min`].concat(reasons(it)).filter(Boolean).join(' · ');
 const askText = (it) => it.type === 'club' || it.type === 'service'
   ? `Hi, I'm a ${YEARS[state.year].toLowerCase()} ${state.major} student interested in ${it.title}. When and where is your next meeting, and are first-time visitors welcome? Thanks!`
   : `Hi, I'm a ${YEARS[state.year].toLowerCase()} ${state.major} student interested in ${it.title}. When does the next application or tryout open, and what should I prepare? Thanks!`;
@@ -431,6 +435,8 @@ function whenLine(it) {
   if (it.meet) return it.meet + (it.where ? ' · ' + it.where : '');
   return '';
 }
+// A link to the club's Instagram, shown only when the club's own WSU Involve page lists one.
+const igLink = (it, cls) => (it.ig ? `<a class="${cls}" href="https://www.instagram.com/${esc(it.ig)}/" target="_blank" rel="noopener" aria-label="Instagram: @${esc(it.ig)}">${ico('ext')}Instagram</a>` : '');
 const addBtn = (it) => { // Add, or once it is on the plan, a small menu with Mark done, Move and Remove
   const e = state.list[it.id], id = esc(it.id);
   if (!e) return `<button class="add" data-act="add" data-id="${id}" aria-label="Add to my plan: ${esc(it.title)}">${ico('plus')}<span>Add</span></button>`;
@@ -461,7 +467,7 @@ function oc(it) { // an opportunity card
   const [tone, icon] = look(it), w = whenLine(it);
   return `<article class="oc t-${tone}" data-open="${esc(it.id)}"><button class="oc-top" data-act="open" data-id="${esc(it.id)}"><span class="oc-kind">${kindLabel(it)}</span><strong>${esc(it.title)}</strong>${big(icon)}</button>
     <div class="oc-body"><p class="oc-blurb">${esc(it.sum || it.org || '')}</p>${w ? `<p class="oc-meta">${ico(it.type === 'event' || it.dates ? 'cal' : 'clock')}<span>${esc(w)}</span></p>` : ''}
-    <div class="badges">${badges(it)}</div><div class="oc-foot">${addBtn(it)}${calMenu(it)}${it.members ? `<span class="oc-n">${it.members} members</span>` : ''}</div></div></article>`;
+    <div class="badges">${badges(it)}</div><div class="oc-foot">${addBtn(it)}${calMenu(it)}${igLink(it, 'oc-ig')}${it.members ? `<span class="oc-n">${it.members} members</span>` : ''}</div></div></article>`;
 }
 function tile(it) { // an event row
   const t = fmtTime(P(it.start)).split(' ');
@@ -482,8 +488,8 @@ function ogRow(x) {
   const count = e && e.done ? '<b>✓</b>done' : n != null ? `<b>${n}</b>${n === 1 ? 'day' : 'days'}` : '<b class="sm">Any</b>time';
   const sub = it.gone ? 'No longer listed' : past ? 'The date has passed. Did you finish it?' : dated ? `${o.label} · ${MON[o.s.getMonth()]} ${o.s.getDate()}` : it.org || kindLabel(it);
   const side = !e ? `<button class="btn dark" data-act="track" data-id="${id}">${ico('plus')}Add</button>`
-    : e.done ? `<button class="btn" data-act="done" data-id="${id}">Undo</button>`
-    : `<button class="btn" data-act="toweek" data-id="${id}">Do this week</button><button class="btn todo" data-act="done" data-id="${id}" aria-label="Mark done: ${esc(it.title)}"><i class="ring"></i>Done</button>${calMenu(it)}`;
+    : e.done ? checkBtn(id, 'Done', true, 'Done. Undo: ' + esc(it.title))
+    : `<button class="btn" data-act="toweek" data-id="${id}">Do this week</button>${checkBtn(id, 'Done', false, 'Mark done: ' + esc(it.title))}${calMenu(it)}`;
   return `<article class="dl og t-${look(it)[0]}${e ? '' : ' suggested'}${e && e.done ? ' done' : ''}" data-open="${id}"><button class="dl-main" data-act="open" data-id="${id}"><span class="dl-n">${count}</span><span class="dl-txt"><strong>${esc(it.title)}</strong><em>${esc(sub)}</em>${it.gone || (e && e.done) ? '' : `<em class="og-next">Next: ${esc(step(it))}</em>`}</span></button><div class="og-side">${side}</div></article>`;
 }
 
@@ -519,14 +525,14 @@ function moveCard(m, i) {
   const mode = !e ? 'suggested' : e.done ? 'done' : overdue ? 'ask' : 'pinned';
   const actions = {
     suggested: `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to my week</button><button class="btn" data-act="swap" data-id="${id}">Swap</button>`,
-    pinned: `<button class="btn todo" data-act="done" data-id="${id}"><i class="ring"></i>Mark done</button><button class="btn" data-act="remove" data-id="${id}">${ico('x')}Remove</button>${calMenu(it)}`,
-    ask: `<button class="btn todo" data-act="done" data-id="${id}"><i class="ring"></i>I went</button><button class="btn" data-act="remove" data-id="${id}">Missed it</button>`,
-    done: `<button class="btn" data-act="done" data-id="${id}">Undo</button>`,
+    pinned: `${checkBtn(id, 'Mark done')}<button class="btn" data-act="remove" data-id="${id}">${ico('x')}Remove</button>${calMenu(it)}`,
+    ask: `${checkBtn(id, 'I went')}<button class="btn" data-act="remove" data-id="${id}">Missed it</button>`,
+    done: checkBtn(id, 'Done', true),
   }[mode];
   return `<article class="move t-${tone} ${mode}" data-open="${id}" style="--i:${i}"><div class="move-band"><span class="move-n">${mode === 'done' ? '✓' : i + 1}</span><span class="eyebrow">${kindLabel(it)}<br>${{ suggested: 'Suggested', done: 'Done', ask: 'Did you go?', pinned: 'On your plan' }[mode]}</span>${big(icon)}</div>
     <div class="move-body"><h3><button data-act="open" data-id="${id}">${esc(it.title)}</button></h3>
     ${it.gone || mode === 'done' ? '' : `<p class="move-why">${esc(reasons(it).slice(0, 2).join(' · '))}</p><p class="move-next">${esc(step(it))}</p>`}
-    <p class="move-meta"><span>${ico('clock')}${mins(it)} min</span>${w ? `<span>${ico('cal')}${esc(w)}</span>` : ''}</p>
+    <p class="move-meta">${it.type === 'event' ? '' : `<span>${ico('clock')}${mins(it)} min</span>`}${w ? `<span>${ico('cal')}${esc(w)}</span>` : ''}</p>
     <div class="btnrow">${actions}</div></div></article>`;
 }
 const HILLS = '<svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill3)" d="M0 80C150 20 300 30 450 70S750 110 900 60s200-30 300 0v100H0z"/><path fill="var(--hill2)" d="M0 110C200 60 350 110 550 100S850 50 1000 90s150 20 200 5v65H0z"/><path fill="var(--ground)" d="M0 138C180 104 380 142 600 128s350-20 600 4v28H0z"/></svg>';
@@ -719,6 +725,7 @@ function sheet() {
   if (it.loc) facts.push([it.sub === 'posting' ? 'Location' : 'Where', it.loc]);
   if (it.meet) facts.push(['Meets', it.meet + (it.where ? ' · ' + it.where : '')]);
   if (it.members) facts.push(['Members', it.members + ' on WSU Involve']);
+  if (it.ig) facts.push(['Instagram', '@' + it.ig + '. Check it for last-minute changes.']);
   if (it.who) facts.push(['Who', it.who]);
   if (it.posted) facts.push(['Updated', fmtDay(P(it.posted))]);
   if (it.src === 'curated') facts.push(['Cost', it.cost === 'paid' ? 'Costs money. Compare the price first.' : 'Free']);
@@ -727,10 +734,10 @@ function sheet() {
   el.className = 'sheet t-' + tone;
   el.innerHTML = `<header class="sheet-band"><button class="close" data-act="close" aria-label="Close">${ico('x')}</button><span class="eyebrow">${kindLabel(it)}</span><h2>${esc(it.title)}</h2>${it.org ? `<p>${esc(it.org)}</p>` : ''}${big(icon)}</header>
     <div class="sheet-body"><div class="badges">${badges(it, 5)}</div>${it.sum ? `<p>${esc(it.sum)}</p>` : ''}
-    ${it.gone ? '' : `<div class="nextbox"><b>Next step</b><span>${esc(step(it))}</span><small>About ${mins(it)} min${reasons(it).length ? ' · ' + esc(reasons(it).join(' · ')) : ''}</small></div>`}
+    ${it.gone ? '' : `<div class="nextbox"><b>Next step</b><span>${esc(step(it))}</span>${nextNote(it) ? `<small>${esc(nextNote(it))}</small>` : ''}</div>`}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
-    <div class="btnrow">${it.gone ? `<button class="btn" data-act="remove" data-id="${id}">Remove</button>` : e ? `<button class="btn ${e.done ? 'go' : 'todo'}" data-act="done" data-id="${id}">${e.done ? ico('check') + 'Done. Undo' : '<i class="ring"></i>Mark done'}</button><button class="btn" data-act="remove" data-id="${id}">${ico('x')}Remove from ${e.later ? 'My List' : 'this week'}</button>${e.done ? '' : `<button class="btn" data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}` : `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Save to My List</button>`}`}
-      ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${ico('ext')}${it.sub === 'posting' ? 'Open posting' : 'Open page'}</a>` : ''}${it.involveUrl ? `<a class="btn" href="${esc(it.involveUrl)}" target="_blank" rel="noopener">${ico('ext')}Involve page</a>` : ''}</div>
+    <div class="btnrow">${it.gone ? `<button class="btn" data-act="remove" data-id="${id}">Remove</button>` : e ? `${checkBtn(id, 'Mark done', e.done)}<button class="btn" data-act="remove" data-id="${id}">${ico('x')}Remove from ${e.later ? 'My List' : 'this week'}</button>${e.done ? '' : `<button class="btn" data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}` : `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Save to My List</button>`}`}
+      ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${ico('ext')}${it.sub === 'posting' ? 'Open posting' : 'Open page'}</a>` : ''}${it.involveUrl ? `<a class="btn" href="${esc(it.involveUrl)}" target="_blank" rel="noopener">${ico('ext')}Involve page</a>` : ''}${igLink(it, 'btn')}</div>
     ${it.gone ? '' : `<div><b>Add to your calendar</b>${O.slice(0, 4).map((o, i) => calRow(o, i, o.weekly ? 'Weekly meeting' : o.label, `${fmtDay(o.s)}${o.allDay ? '' : ', ' + fmtTime(o.s)}${o.weekly ? ', repeats weekly' : ''}`)).join('') || (rem ? calRow(rem, 'r', 'No fixed date', `Reminder on ${DOWL[rem.s.getDay()]} at ${fmtTime(rem.s)}, your planning time`) : '')}</div>`}
     ${!it.gone && (it.ask || (it.type === 'club' && !it.meet)) ? `<div class="askbox"><b>Ask the organizer</b><span id="asktext">${esc(askText(it))}</span><div><button class="btn" data-act="copyask">Copy message</button></div></div>` : ''}
     <p class="sheet-foot">${it.src === 'curated' ? `Hand-checked ${builtLabel(it.checked)}.` : it.src === 'involve' ? `From WSU Involve, updated ${builtLabel(META.inv && META.inv.builtAt)}.` : it.src === 'employer' ? `From the employer's career page, updated ${builtLabel(META.jobs && META.jobs.builtAt)}.` : ''} Confirm details with the organizer before you go.${it.gone || e ? '' : ` <button class="textlink" data-act="never" data-id="${id}">Don't suggest this again</button>`}</p></div>`;
@@ -827,9 +834,9 @@ function shell() {
   const n = Object.values(state.list).filter((e) => !e.done && !e.later).length, nl = Object.values(state.list).filter((e) => !e.done && e.later).length;
   const badge = (v) => (v === 'week' ? n : v === 'list' ? nl : 0);
   $('#bar').innerHTML = `<a class="brand" href="#week" aria-label="Sundae, this week">${LOGO}<span>Sundae</span></a>`
-    + VIEWS.map(([v, l]) => `<a class="pill navpill" href="#${v}"${ui.view === v ? ' aria-current="page"' : ''}>${l}${badge(v) ? `<span class="n">${badge(v)}</span>` : ''}</a>`).join('')
+    + `<div class="tabs" role="group" aria-label="Pages">` + VIEWS.map(([v, l]) => `<a class="tab" href="#${v}"${ui.view === v ? ' aria-current="page"' : ''}>${l}${badge(v) ? `<span class="n">${badge(v)}</span>` : ''}</a>`).join('') + `</div>`
     + (ASK.fn ? `<button class="pill askpill" data-act="askopen">${ico('spark')}Ask</button>` : '')
-    + `<a class="pill" href="#search" aria-label="Search"${ui.view === 'search' ? ' aria-current="page"' : ''}>${ico('search')}</a><a class="pill you" href="#you" aria-label="You and settings">${esc((state.name || 'You')[0].toUpperCase())}</a>`;
+    + `<a class="iconbtn" href="#search" aria-label="Search"${ui.view === 'search' ? ' aria-current="page"' : ''}>${ico('search')}</a><a class="pill you" href="#you" aria-label="You and settings">${esc((state.name || 'You')[0].toUpperCase())}</a>`;
   const TAB_ICON = { week: 'sun', list: 'bookmark', calendar: 'cal', clubs: 'users', internships: 'brief' };
   $('#tabbar').innerHTML = VIEWS.map(([v, l]) => `<a href="#${v}"${ui.view === v ? ' aria-current="page"' : ''}>${ico(TAB_ICON[v])}<span>${l}</span>${badge(v) ? `<i>${badge(v)}</i>` : ''}</a>`).join('');
   const stale = META.inv && daysTo(P(META.inv.builtAt)) < -3;
@@ -903,7 +910,10 @@ document.addEventListener('click', (ev) => {
   switch (act) {
     case 'open': ui.open = id; sheet(); break;
     case 'close': ui.open = null; sheet(); break;
-    case 'add': { const where = addToList(id, b.dataset.b ? b.dataset.b === 'later' : undefined); commit(); toast(where === 'later' ? 'Saved to My List. It has a later date.' : 'Added to this week', id); break; }
+    case 'add': { // "Add to my week" says where it goes. A plain Add puts an event by its date and everything else (clubs, internships, programs) on My List.
+      const byDate = (BYID[id] || {}).type === 'event';
+      const where = addToList(id, b.dataset.b ? b.dataset.b === 'later' : byDate ? undefined : true);
+      commit(); toast(where === 'later' ? (byDate ? 'Saved to My List. It has a later date.' : 'Saved to My List') : 'Added to this week', id); break; }
     case 'track': addToList(id, true); commit(); toast('Saved to My List', id); break;
     case 'toweek': if (state.list[id]) { state.list[id].later = false; toast('Moved to this week'); commit(); } break;
     case 'tolater': if (state.list[id]) { state.list[id].later = true; toast('Moved to My List'); commit(); } break;

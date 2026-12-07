@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sunday Plan daily refresh.
+"""Sundae daily refresh.
 
 Usage: python3 refresh.py OUT_DIR
 Downloads WSU Involve (events, organizations) and employer internship boards with curl,
@@ -107,6 +107,31 @@ def parse_meet(s):
     return days, time, bool(IRREG.search(low)) or not days
 
 
+IG_URL = re.compile(r"instagram\.com/([A-Za-z0-9_.]+)", re.I)
+IG_AT = re.compile(r"(?:instagram|insta|\big)\b[^@\n]{0,25}(?<![A-Za-z0-9._%+-])@\s?([A-Za-z0-9_.]{3,30})", re.I)
+IG_TAIL = re.compile(r"(?<=[a-z0-9_.])(?:Discord|Facebook|Email|E-mail|Twitter|Website|Linktree|TikTok|Tiktok|GroupMe|Groupme|YouTube|Youtube|LinkedIn|Linkedin|Snapchat|Follow|Contact|Meetings?|Join|Check|Please|Questions)\b.*$")
+IG_SKIP = {"p", "reel", "reels", "explore", "stories", "accounts", "tv"}
+
+
+def instagram(raw):
+    """The club's Instagram handle, only when the club's own listing gives one. Never guessed."""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", raw or "")).replace("\u200b", "")
+    m = IG_URL.search(t)
+    h = m.group(1) if m and m.group(1).lower() not in IG_SKIP else None
+    if not h:
+        m = IG_AT.search(t)
+        h = m.group(1) if m else None
+    if not h:
+        return None
+    h = re.sub(r"https?.*$", "", h)              # a link pasted straight after the handle
+    if h[:1].islower() or h[:1].isdigit():
+        h = re.sub(r"[A-Z].*$", "", h)           # handles are lowercase, so a capital starts the next word
+    else:
+        h = IG_TAIL.sub("", h)
+    h = h.strip("._").lower()
+    return h if 3 <= len(h) <= 30 and ".." not in h else None
+
+
 def club_record(o):
     cats = o.get("categories") or []
     if "* Department" in cats or "* Residence Life Organization" in cats:
@@ -126,6 +151,8 @@ def club_record(o):
         "g": g, "g2": g2, "cats": [c for c in cats if not c.startswith("*") and c not in ("Involve Finance", "Graduate")],
         "members": o.get("memberCount") or 0,
     }
+    ig = instagram(o.get("description"))
+    if ig: rec["ig"] = ig
     if meet: rec["meet"] = meet
     if where: rec["where"] = where
     if days: rec["days"] = days
