@@ -2,8 +2,8 @@
    Layout: a sunset cover where the sun rises over crimson Palouse hills as the week's actions get done; below it,
    numbered action cards, a day-by-day campus feed, and deadline countdowns. Each kind of card has a muted color band. */
 :root {
-  --ground: #faf8f5; --card: #ffffff; --soft: #f2eee8; --ink: #231f20; --body: #4a4446; --muted: #756e6c; --line: #e4ddd4; --rule: #7db9e8;
-  --cover: #7db9e8; --cover-ink: #10304a; --sun: #ffe3a3; --sun-glow: rgba(255, 205, 130, .45); --hill2: #7db9e8; --hill3: #a9d3f2;
+  --ground: #faf8f5; --card: #ffffff; --soft: #f2eee8; --ink: #231f20; --body: #4a4446; --muted: #756e6c; --line: #e4ddd4; --rule: #981e32;
+  --cover: #981e32; --cover-ink: #ffffff; --sun: #ffe3a3; --sun-glow: rgba(255, 205, 130, .45); --hill2: #981e32; --hill3: #b9485a;
   --dusk1: #c6d0dc; --dusk2: #f6c392; --dusk3: #f0945c; --dusk-ink: #2a1c18; --glass: rgba(255, 255, 255, .55); --glass-line: rgba(42, 28, 24, .3);
   --ok: #2f7d4f; --ok-ink: #ffffff; --ok-tint: #e2f1e6; --lift: 0 10px 30px rgba(45, 32, 26, .13);
   --sky: #a9c4d8; --sky-a: #2c5f85; --sky-t: #e8f0f6;
@@ -20,8 +20,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --ground: #1d1a1c; --card: #272326; --soft: #322d30; --ink: #efe9e4; --body: #cfc7c1; --muted: #a0968f; --line: #3d3639; --rule: #8cc4ee;
-    --cover: #8cc4ee; --cover-ink: #0f2a40; --sun: #ffd9a0; --sun-glow: rgba(255, 170, 100, .22); --hill2: #2f5f86; --hill3: #4a82b0;
+    --ground: #1d1a1c; --card: #272326; --soft: #322d30; --ink: #efe9e4; --body: #cfc7c1; --muted: #a0968f; --line: #3d3639; --rule: #a82a40;
+    --cover: #a82a40; --cover-ink: #ffffff; --sun: #ffd9a0; --sun-glow: rgba(255, 170, 100, .22); --hill2: #6a1626; --hill3: #8f2337;
     --dusk1: #231d22; --dusk2: #4a2230; --dusk3: #b5483a; --dusk-ink: #fff3ea; --glass: rgba(0, 0, 0, .25); --glass-line: rgba(255, 243, 234, .4);
     --ok: #8fc7a3; --ok-ink: #17241c; --ok-tint: #26332b; --lift: 0 10px 30px rgba(0, 0, 0, .4);
     --sky: #2f4558; --sky-a: #a9cbe4; --sky-t: #232c33; --honey: #5a4526; --honey-a: #e6c184; --honey-t: #332b1c; --teal: #2b4a44; --teal-a: #9fd0bf; --teal-t: #1f2e2b; --tomato: #5e3328; --tomato-a: #f0a98d; --tomato-t: #36241f;
@@ -30,8 +30,8 @@
   }
 }
 :root[data-theme="dark"] {
-    --ground: #1d1a1c; --card: #272326; --soft: #322d30; --ink: #efe9e4; --body: #cfc7c1; --muted: #a0968f; --line: #3d3639; --rule: #8cc4ee;
-    --cover: #8cc4ee; --cover-ink: #0f2a40; --sun: #ffd9a0; --sun-glow: rgba(255, 170, 100, .22); --hill2: #2f5f86; --hill3: #4a82b0;
+    --ground: #1d1a1c; --card: #272326; --soft: #322d30; --ink: #efe9e4; --body: #cfc7c1; --muted: #a0968f; --line: #3d3639; --rule: #a82a40;
+    --cover: #a82a40; --cover-ink: #ffffff; --sun: #ffd9a0; --sun-glow: rgba(255, 170, 100, .22); --hill2: #6a1626; --hill3: #8f2337;
     --dusk1: #231d22; --dusk2: #4a2230; --dusk3: #b5483a; --dusk-ink: #fff3ea; --glass: rgba(0, 0, 0, .25); --glass-line: rgba(255, 243, 234, .4);
     --ok: #8fc7a3; --ok-ink: #17241c; --ok-tint: #26332b; --lift: 0 10px 30px rgba(0, 0, 0, .4);
     --sky: #2f4558; --sky-a: #a9cbe4; --sky-t: #232c33; --honey: #5a4526; --honey-a: #e6c184; --honey-t: #332b1c; --teal: #2b4a44; --teal-a: #9fd0bf; --teal-t: #1f2e2b; --tomato: #5e3328; --tomato-a: #f0a98d; --tomato-t: #36241f;
