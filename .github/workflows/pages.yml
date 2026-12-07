@@ -97,28 +97,36 @@ jobs:
           # same files as main, is not on any branch, and never shows up as activity.
           head=$(git -C main rev-parse HEAD)
           tree=$(git -C main rev-parse 'HEAD^{tree}')
-          version=$(jq -n --arg m "Publish marker for run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT (not on any branch)" --arg t "$tree" --arg p "$head" \
-            '{message: $m, tree: $t, parents: [$p]}' | gh api "repos/$repo/git/commits" -X POST --input - --jq .sha)
-          echo "Publish version: $version"
           oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
           echo "::add-mask::$oidc"
-          created=$(jq -n --argjson artifact "$ARTIFACT_ID" --arg version "$version" --arg oidc "$oidc" \
-            '{artifact_id: $artifact, pages_build_version: $version, oidc_token: $oidc}' | gh api "repos/$repo/pages/deployments" -X POST --input -)
-          id=$(echo "$created" | jq -r '.id')
-          page_url=$(echo "$created" | jq -r '.page_url')
-          echo "page_url=${page_url%/}/" >> "$GITHUB_OUTPUT"
-          echo "Created deployment $id"
-          for i in $(seq 1 120); do
-            status=$(gh api "repos/$repo/pages/deployments/$id" --jq .status)
-            echo "Status: $status"
-            case "$status" in
-              succeed) exit 0 ;;
-              deployment_failed|deployment_content_failed|deployment_cancelled|deployment_lost)
-                echo "::error::The Pages deployment ended with status $status"; exit 1 ;;
-            esac
-            sleep 5
+          # GitHub Pages sometimes fails a deployment for no stated reason ("try again later").
+          # It happened twice on December 6, 2026, so try up to three times before giving up.
+          for try in 1 2 3; do
+            version=$(jq -n --arg m "Publish marker for run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT try $try (not on any branch)" --arg t "$tree" --arg p "$head" \
+              '{message: $m, tree: $t, parents: [$p]}' | gh api "repos/$repo/git/commits" -X POST --input - --jq .sha)
+            created=$(jq -n --argjson artifact "$ARTIFACT_ID" --arg version "$version" --arg oidc "$oidc" \
+              '{artifact_id: $artifact, pages_build_version: $version, oidc_token: $oidc}' | gh api "repos/$repo/pages/deployments" -X POST --input -)
+            id=$(echo "$created" | jq -r '.id')
+            page_url=$(echo "$created" | jq -r '.page_url')
+            echo "Try $try: created deployment $id"
+            result=waiting
+            for i in $(seq 1 120); do
+              status=$(gh api "repos/$repo/pages/deployments/$id" --jq .status)
+              echo "Status: $status"
+              case "$status" in
+                succeed) result=ok; break ;;
+                deployment_failed|deployment_content_failed|deployment_cancelled|deployment_lost) result=failed; break ;;
+              esac
+              sleep 5
+            done
+            if [ "$result" = ok ]; then
+              echo "page_url=${page_url%/}/" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::warning::Publish try $try ended with $result ($status)."
+            sleep 15
           done
-          echo "::error::The Pages deployment did not finish within 10 minutes"; exit 1
+          echo "::error::GitHub Pages did not accept the publish after three tries"; exit 1
       - name: Check the publish really went live
         # A skipped deployment reports success, so look for this run's own file on the live site.
         run: |

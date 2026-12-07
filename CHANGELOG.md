@@ -16,6 +16,8 @@ What changed in Sundae (formerly Sunday Plan), newest first. Each entry is real 
 - Checked the same day: the preview link loaded from `viktoria-design` with the tab title "Preview · Sundae", and the official link stayed on `main`
 - README: the two links, how to see a change on the preview, and how her work reaches `main`. CLAUDE.md: rules for working on `viktoria-design`
 - Fixed: publishes started by Viktoria's branch reported success but changed nothing. GitHub Pages skips a deployment whose version (a commit id) it has already published, and those runs all carried `main`'s commit id. The daily refresh would have been skipped the same way on days with no commits. Each publish now gets a one-off version of its own, and a last step fails the run if the live site did not really update
+- Checked after the fix: Viktoria's first change, the crimson switched to light blue, showed on her preview while the official link stayed crimson
+- A publish now retries by itself up to three times. GitHub Pages failed two deployments that day with no stated reason, and both passed on a second try
 
 ## 2026-12-05 · Sundae name and a calm look with crimson highlights
 
