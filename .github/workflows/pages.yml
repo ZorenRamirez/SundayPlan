@@ -17,8 +17,9 @@ on:
     - cron: "17 12 * * *"
   workflow_dispatch:
 
+# contents: write is needed only to create the one-off publish marker described in the Deploy step.
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -72,12 +73,66 @@ jobs:
           if [ -d site/viktoria/data ]; then
             cp site/data/involve.json site/data/jobs.json site/viktoria/data/
           fi
+      - name: Add a file that proves this publish
+        run: date -u +"%Y-%m-%dT%H:%M:%SZ" > "site/publish-check-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.txt"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload the site folder
+        id: upload
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          # GitHub Pages skips a deployment whose version it has already published, and the
+          # version has to be a commit id. Runs started by the preview branch or the daily
+          # timer all carry main's commit id, so they were skipped without any error.
+          # Each publish therefore gets a one-off commit id of its own. That commit has the
+          # same files as main, is not on any branch, and never shows up as activity.
+          head=$(git -C main rev-parse HEAD)
+          tree=$(git -C main rev-parse 'HEAD^{tree}')
+          oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
+          echo "::add-mask::$oidc"
+          # GitHub Pages sometimes fails a deployment for no stated reason ("try again later").
+          # It happened twice on December 6, 2026, so try up to three times before giving up.
+          for try in 1 2 3; do
+            version=$(jq -n --arg m "Publish marker for run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT try $try (not on any branch)" --arg t "$tree" --arg p "$head" \
+              '{message: $m, tree: $t, parents: [$p]}' | gh api "repos/$repo/git/commits" -X POST --input - --jq .sha)
+            created=$(jq -n --argjson artifact "$ARTIFACT_ID" --arg version "$version" --arg oidc "$oidc" \
+              '{artifact_id: $artifact, pages_build_version: $version, oidc_token: $oidc}' | gh api "repos/$repo/pages/deployments" -X POST --input -)
+            id=$(echo "$created" | jq -r '.id')
+            page_url=$(echo "$created" | jq -r '.page_url')
+            echo "Try $try: created deployment $id"
+            result=waiting
+            for i in $(seq 1 120); do
+              status=$(gh api "repos/$repo/pages/deployments/$id" --jq .status)
+              echo "Status: $status"
+              case "$status" in
+                succeed) result=ok; break ;;
+                deployment_failed|deployment_content_failed|deployment_cancelled|deployment_lost) result=failed; break ;;
+              esac
+              sleep 5
+            done
+            if [ "$result" = ok ]; then
+              echo "page_url=${page_url%/}/" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::warning::Publish try $try ended with $result ($status)."
+            sleep 15
+          done
+          echo "::error::GitHub Pages did not accept the publish after three tries"; exit 1
+      - name: Check the publish really went live
+        # A skipped deployment reports success, so look for this run's own file on the live site.
+        run: |
+          url="${{ steps.deployment.outputs.page_url }}publish-check-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.txt"
+          for i in $(seq 1 24); do
+            if curl -sf -o /dev/null "$url"; then echo "Live: $url"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::The site did not update. $url is not there."; exit 1
