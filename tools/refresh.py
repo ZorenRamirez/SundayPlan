@@ -58,7 +58,7 @@ G = {
     "mis": r"information systems|mis club|cyber ?security",
     "entrepreneurship": r"entrepreneur\w*|startups?|innovation",
     "intlbus": r"international business|ibus",
-    "hospitality": r"hospitality|wine|viticulture|beverage|hotel|culinary|sigma iota|eta sigma delta",
+    "hospitality": r"hospitality|wine|viticulture|beverage|culinary|sigma iota|eta sigma delta",
     "biz": r"business|alpha kappa psi|delta sigma pi",
     "cs": r"comput\w*|software|coding|competitive programming|linux|cyber\w*|hack\w*|game dev\w*|acm|data science|data analytics|machine learning|artificial intelligence|leetcode|girls who code|robot\w*",
     "engineering": r"engineer\w*|robot\w*|robosub|aerospace|rocket\w*|formula sae|racing|steel bridge|concrete canoe|ieee|asme|asce|architect\w*|construction|material advantage|materials science|interior design|landscape|cougs in space|mca student",
@@ -199,14 +199,17 @@ def event_record(e, org_groups, org_cats={}):
 
 # ---------- jobs ----------
 FIELDS = [
-    ("Finance and trading", ["finance", "accounting", "biz"], r"financ\w*|capital markets|trading|trader|investment|sector analyst|fundamental|treasury|accounting|tax\b|economist|quantitative|risk|audit|investor relations"),
-    ("Software", ["cs", "engineering", "mis"], r"software|developer|\bswe\b|security|it engineer|cloud|firmware|site reliability|infrastructure|machine learning|deep learning|\bai\b|engineer\w*"),
-    ("Data", ["cs", "mis", "artsci", "finance"], r"data scien\w*|data analy\w*|data engineer|analytics|research analyst"),
+    ("Accounting and tax", ["accounting", "finance"], r"accounting|accountant|tax\b|audit\w*|controller"),
+    ("Finance and trading", ["finance"], r"financ\w*|capital markets|trading|trader|investment|sector analyst|fundamental|treasury|economist|quantitative|risk|investor relations"),
+    ("Software", ["cs", "engineering", "mis"], r"software|developer|\bswe\b|security|it engineer|cloud|firmware|site reliability|infrastructure|machine learning|deep learning|\bai\b|solutions engineer|analytics engineer|forward deployed|performance engineer|platform engineer|backend|front-?end|full.?stack"),
+    ("Data", ["cs", "mis"], r"data scien\w*|data analy\w*|data engineer|analytics|research analyst"),
     ("Design", ["artsci", "communication"], r"design\w*|\bux\b|creative"),
     ("Legal and policy", ["artsci"], r"legal|policy|counsel|compliance|regulatory|privacy|government affairs|external affairs"),
+    ("Engineering", ["engineering"], r"engineer\w*"),
     ("Business", ["marketing", "management", "biz", "communication"], r"sales|marketing|business|operations|strategy|people|recruit\w*|product manage\w*|content|communications|partnership\w*|programs?|sourcing|systems|product"),
 ]
-SKIP_JOB = re.compile(r"\b(phd|ph\.d|doctoral|mba|master'?s?|high school|postdoc\w*|graduate research)\b", re.I)
+# Not for undergraduates. Legal internships at these companies are for law students (checked December 7, 2026).
+SKIP_JOB = re.compile(r"\b(phd|ph\.d|doctoral|mba|master'?s?|high school|postdoc\w*|graduate research|legal intern\w*|law clerk|law student\w*)\b", re.I)
 US = re.compile(r"(?i:united states|\busa?\b|remote|new york|nyc|san francisco|seattle|chicago|bellevue|austin|boston|los angeles|washington|california|texas|menlo park|mountain view|palo alto|pittsburgh|denver|atlanta|san mateo|stamford|durham|addison|hawthorne|starbase|cape canaveral|redmond|flexible|in-office)|,\s?[A-Z]{2}\b")
 NOT_US = re.compile(r"toronto|canada|london|uk\b|dublin|ireland|paris|france|singapore|hong kong|sydney|australia|amsterdam|netherlands|india|bengaluru|bangalore|tokyo|japan|berlin|germany|mexico|brazil|são paulo|sao paulo|poland|warsaw|israel|tel aviv|zug|switzerland|lisbon|portugal|emea|apac|asia|mumbai|seoul|taiwan|china|shanghai", re.I)
 WA = re.compile(r"(?i:washington(?!,? d\.?c)|seattle|bellevue|redmond|kirkland|remote|flexible)|\bWA\b")

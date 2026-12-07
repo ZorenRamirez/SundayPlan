@@ -2,6 +2,20 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-07 · Picks that fit the major, and links that go to the right page
+
+Checked by generating the picks for all 74 majors in all four years, before and after.
+
+- **Before:** majors were matched by college. Every Arts and Sciences major got the same five picks, so a theatre show and the History Club were labelled "Fits Biology". Every engineering major got the Civil Engineers society and software internships, including Interior Design. 8 kinds of plan covered 74 majors
+- **After:** outside Carson and computing, each major has its own words for what fits, what is related and which job titles fit (`MAJOR_WORDS` in `app/app.js`). A club, event or posting has to match them to be called a fit. 66 of 74 majors now get their own plan, and on average 3.4 of 5 first-year picks fit the major, with honest campus-wide picks filling the rest
+- Picks that fit the major come first and may take one more slot of a kind. A second session of the same event is not picked twice
+- Events for one hall's residents or one group's members (elections, chapter meetings, study tables) are never picked as an action. Clubs for veterinary and graduate students are not suggested to undergraduates
+- By year: first-years are no longer handed regular summer internship postings, seniors are not handed summer internships or next year's scholarship and study abroad applications, and juniors still get postings first
+- Internships for law students are left out of the data. Engineering, accounting and tax roles are now their own groups, so a civil engineering internship is no longer labelled a fit for Computer Science
+- **Links:** every hand-picked program now opens its own page. Discover Citadel opens Citadel's application (it opened a general article), Citi Freshman Discovery searches Citi's postings, Bloomberg Market Concepts opens the sign-up, the fairs open their own event pages, study abroad opens the program search, and each Carson club opens its WSU Involve page. Three dead or redirected links were replaced
+- **Facts rechecked on December 7:** Discover Citadel (deadline March 5, 2027), the Business Plan Competition's 2027 dates, the Career Expo, Networking Night and Meet the Firms times, the study abroad deadlines and the scholarship priority date. Citi Freshman Discovery and Microsoft Explore now say who they are really for
+- Not fixed: eight Carson clubs are not on WSU Involve this year, so they still link to the college's club list and say who to ask. The direct address of the new 2027–28 scholarship application could not be found, so that link goes to WSU's scholarships page
+
 ## 2026-12-07 · The week's actions are simply yours: Done or Remove
 
 - A picked action no longer asks to be added. Every card under This week's actions has the same two buttons: Mark done and Remove. Marking a pick done counts it straight away

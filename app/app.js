@@ -138,8 +138,9 @@ async function loadData() {
     const it = { checked: cur[0].meta.checked, ...l };
     const match = it.involve && invById[it.involve];
     if (match) {
-      for (const k of ['meet', 'where', 'days', 'time', 'members']) if (match[k] != null) it[k] = match[k];
-      it.involveUrl = match.url; hide.add(match.id);
+      for (const k of ['meet', 'where', 'days', 'time', 'members', 'ig']) if (match[k] != null) it[k] = match[k];
+      if (match.type === 'club') it.url = match.url; // the club's own WSU Involve page, where you can join or message it
+      hide.add(match.id);
     }
     if (!it.step && !it.meet && ['club', 'service', 'competition', 'leadership'].includes(it.type)) it.ask = true;
     return it;
@@ -153,20 +154,119 @@ async function loadData() {
 // A saved item that has left the catalog (an event that ended) still shows from its snapshot.
 const getItem = (id) => BYID[id] || (state.list[id] && state.list[id].snap ? { id, gone: true, g: [], scope: 'wsu', cost: 'free', sum: 'This listing is no longer in the catalog.', ...state.list[id].snap } : null);
 
+// ---------- words for each major ----------
+// The big colleges hold very different majors, so a college-wide tag says little: a history club is not a fit for a biology major.
+// Outside Carson and computing, each major has its own words: [what fits it, what is related, which job titles fit]. A club,
+// event or posting has to match them before the app calls it a fit. Checked against the WSU Involve club list on December 7, 2026.
+const PRE = "pre-?(med|health|dental|pharm|pt|optometry|physician)|premed|medlife|hosa\\b|marrow donor";
+const LIFE = "biolog|zoolog|wildlife|molecular bio|microbio|genetic|disease diag|public health|undergraduate research|" + PRE;
+const ENGR = "society of women engineers|black engineers|hispanic professional engineers|engineers in action|women in stem|stem leaders|vcea|robot|robosub|aerospace|cougs in space|formula sae", SCI = "women in stem|stem leaders|undergraduate research|science punk";
+const MAJOR_WORDS = {
+  "Mechanical Engineering": ["mechanical|asme\\b|formula sae|racing|robot|robosub|aerospace|cougs in space", ENGR, "mechanical|hardware|manufactur|robotic|propulsion|thermal|aerospace|\\d{4} engineering intern"],
+  "Electrical Engineering": ["electrical|electronics|ieee\\b|robot|robosub|ham radio|cougs in space|aerospace", ENGR, "electrical|hardware|firmware|embedded|fpga|circuit|silicon|asic\\b|signal|\\d{4} engineering intern"],
+  "Civil Engineering": ["civil engineer|asce\\b|steel bridge|concrete canoe|timber strong|engineers in action|design-build|construction", ENGR, "civil|structural|geotech|construction"],
+  "Construction Engineering": ["construction|design-build|mca student|virtual design|steel bridge|concrete canoe|timber strong|civil engineer", ENGR, "construction|project engineer|estimat|field engineer"],
+  "Construction Management": ["construction|design-build|mca student|virtual design|timber strong", "steel bridge|concrete canoe|civil engineer|architect", "construction|project engineer|estimat|field engineer"],
+  "Chemical Engineering": ["chemical engineer|aiche|material advantage|nuclear society|chemistry club", ENGR, "chemical|process engineer|materials|\\d{4} engineering intern"],
+  "Materials Science and Engineering": ["material advantage|materials|nuclear society|chemical engineer|aiche", ENGR, "materials|metallurg|process engineer|\\d{4} engineering intern"],
+  "Bioengineering": ["biomedical engineering|bioengineer|asabe", ENGR + "|pre-?(med|health)|premed", "biomedical|bioengineer|medical device|biotech"],
+  "Architecture": ["architect|design-build|virtual design|timber strong", "interior design|construction|art club", "architect|\\bbim\\b|drafter"],
+  "Interior Design": ["interior design|design-build|virtual design", "architect|art club|fashion|apparel", "interior design"],
+  "Landscape Architecture": ["landscape|horticultur|architect|design-build", "environment|sustainab|wildlife|organic agriculture", "landscape|urban plan"],
+  "Biology": ["biolog|zoolog|wildlife|molecular bio|microbio|genetic|undergraduate research|raptor|pre-?(med|health)|premed", LIFE + "|pre-?vet|" + SCI, "biolog|biotech|life science|lab(oratory)? (assistant|tech)|research assistant"],
+  "Zoology": ["zoolog|wildlife|raptor|pre-?vet|companion animal|human animal bond|animal scien", LIFE + "|" + SCI, "zoo|wildlife|animal|biolog"],
+  "Human Biology": [PRE + "|public health|anthropolog|undergraduate research|disease diag", LIFE + "|" + SCI, "clinical|health|biotech|life science|research assistant"],
+  "Basic Medical Sciences": [PRE + "|public health|undergraduate research|disease diag|molecular bio", LIFE + "|" + SCI, "clinical|health|biotech|life science|research assistant"],
+  "Chemistry": ["chemistry|chemical|aiche|material advantage|forensic|pre-?pharm|undergraduate research", "physics|astronom|pre-?(med|health)|" + SCI, "chemist|chemical|materials|lab(oratory)? (assistant|tech)"],
+  "Physics and Astronomy": ["physics|astronom|cougs in space|aerospace|nuclear society|ham radio|undergraduate research", "math|robot|" + SCI, "physic|quantitative|optic|hardware|data scien"],
+  "Mathematics": ["math|actuar|statistic|data analytics|undergraduate research", "physics|comput|econ club|leetcode|quiz bowl|" + SCI, "quantitative|\\bquant\\b|data scien|data analy|actuar|statistic|research analyst|trading|machine learning"],
+  "Psychology": ["psych|mindful|gerontolog|neuroscience|human development|undergraduate research", "sociolog|anthropolog|public health|students with disabilities|wish education|pre-?health", "people|talent|recruit|user research|ux research|human resources|workplace experience"],
+  "Sociology": ["sociolog|criminal justice|project erase|voices of equity|gen action|undergraduate research", "psych|anthropolog|political|public health|pre-?law", "people partner|people analytics|community|policy|workplace experience"],
+  "Anthropology": ["anthropolog|archaeolog|forensic|undergraduate research", "history|sociolog|geolog|phi alpha theta", "user research|ux research|museum"],
+  "Political Science": ["political|pre-?law|law society|mock trial|aswsu senate|student legal|lobby|phi alpha delta|student local advocacy", "history|philosoph|econ club|criminal justice|quiz bowl|gen action", "policy|government|public affairs|external affairs|regulatory"],
+  "Public Affairs": ["political|pre-?law|public health|aswsu senate|student local advocacy|lobby|gen action", "sociolog|econ club|criminal justice|cougs who care", "policy|government|public|community|external affairs"],
+  "Criminal Justice and Criminology": ["criminal justice|criminolog|alpha phi sigma|pre-?law|law society|mock trial|police cadet|forensic|phi alpha delta|student legal", "political|sociolog|psych", "investigat|compliance|trust and safety|fraud"],
+  "History": ["history|phi alpha theta|anthropolog", "political|philosoph|pre-?law|mock trial|palouse review|crimson review|quiz bowl", "archiv|museum|editorial"],
+  "Philosophy": ["philosoph|pre-?law|mock trial", "history|political|palouse review|crimson review|mindful|quiz bowl", "policy|ethic"],
+  "English": ["english|palouse review|crimson review|creative writing|literar|daily evergreen", "history|philosoph|magazine|digital media|public relations|prssa|pre-?law|stage student theatre|quiz bowl", "writ|editor|content|communications|copy"],
+  "Humanities": ["history|philosoph|palouse review|crimson review|art club", "music|anthropolog|french|german|chinese learning|world music|stage student theatre|quiz bowl", "writ|editor|content"],
+  "Foreign Languages and Cultures": ["french|german|chinese learning|language|world music", "international students|international business|japanese student|korean american", "translat|locali[sz]|international|language"],
+  "Asian Studies": ["chinese learning|world music", "japanese student|asian pacific american|southeast asian|korean american|vietnamese student|filipino american|international students|history club", "international|translat|locali[sz]"],
+  "Comparative Ethnic Studies": ["voices of equity|project erase|council of multicultural", "black student union|mecha\\b|asian pacific american|native american|queer people of color|ku-ah-mah|african diaspora|pacific islanders|sociolog|history club|political|gender and sexuality|first gen", ""],
+  "Women's Studies": ["gender and sexuality|voices of equity|project erase", "queer people of color|pacific and asian women|native american women|black women|sociolog|psych|political|public health", ""],
+  "Social Sciences": ["history|political|sociolog|psych|anthropolog|econ club|criminal justice", "pre-?law|mock trial|geolog|quiz bowl|undergraduate research", "policy|community|research analyst"],
+  "Social Studies": ["history|political|sociolog|anthropolog|econ club|geolog", "pre-?law|mock trial|education|quiz bowl|psych", "educat|teach|policy"],
+  "Fine Arts": ["art club|fine art|clay club|digital media|photograph", "aerial dance|music|fashion|apparel|interior design|digital audio|game dev|stage student theatre|luxe", "design|creative|illustrat|visual"],
+  "Music": ["music|choral|choir|jazz|clarinet|flute|saxophone|percussion|mariachi|allegro|kappa kappa psi|phi mu alpha|nafme|digital audio|harmony|recital|concert|orchestra|opera|\\bbands?\\b|\\bfas:", "stage student theatre|dance|kzuu|kugr", "music|audio|sound"],
+  "Digital Technology and Culture": ["digital media|digital audio|game dev|cable 8|digital technology|photograph", "art club|software development|magazine|comput|data analytics|daily evergreen|kzuu|kugr", "design|\\bux\\b|creative|content|digital|web|video|media"],
+  "Agricultural and Food Systems": ["agricultur|agtm|young farmers|dairy|organic|cougs eat beef|soil|horticultur|food science|asabe", "animal scien|environment|wildlife|econ club", "agricultur|agri|food|farm|crop"],
+  "Animal Sciences": ["animal|dairy|equine|rodeo|pre-?vet|cougs eat beef|raptor|wildlife|young farmers|prendergast pups|zoolog", "agricultur|agtm", "animal|livestock"],
+  "Apparel, Merchandising, Design, and Textiles": ["apparel|fashion|textile|luxe|noir et|merchandis", "marketing club|sales club|art club|interior design", "merchandis|retail|fashion|buyer|apparel|brand"],
+  "Earth and Environmental Sciences": ["environment|sustainab|geolog|wildlife|soil|climate|raptor|backcountry hunters|organic agriculture", "horticultur|agricultur|physics|chemistry club|" + SCI, "environment|sustainab|climate|geolog|energy"],
+  "Economic Sciences": ["econ club|economic", "financ|invest|actuar|data analytics|political|pre-?law|quiz bowl", "economi|quantitative|research analyst|data analy|financ|policy|strategy|trading"],
+  "Food Science": ["food science|cougs eat beef|dairy|nutrition|organic agriculture", "agricultur|chemistry club|microbio|horticultur", "food|quality|product development|beverage"],
+  "Human Development": ["human development|gerontolog|wish education|students with disabilities|cougs who care", "psych|education|sociolog|public health|pre-?(pt|health)|mindful", "people|human resources|community|child|workplace experience"],
+  "Integrated Plant Sciences": ["horticultur|plant|soil|organic agriculture|agtm|landscape|agricultur", "environment|wildlife|food science|biolog", "plant|agronom|crop|horticultur|agricultur"],
+  "Journalism and Media Production": ["journalis|daily evergreen|cable 8|kugr|kzuu|college radio|broadcast|digital media|magazine|podcast|photograph|palouse review|crimson review|science punk|digital audio", "prssa|public relations|communication|stage student theatre", "journalis|editor|content|video|media|writ|communications|producer"],
+  "Strategic Communication": ["prssa|public relations|communication|advertis|marketing club|digital media|magazine|daily evergreen", "sales club|cable 8|kugr|kzuu|journalis|professional convention", "communications|marketing|public relations|social media|brand|content|advertis|campaign"],
+  "Education": ["educator|teach|nafme|wish education", "education|human development|psych|students with disabilities|quiz bowl|first gen", "educat|teach|tutor|curriculum|instructional"],
+  "Secondary Education": ["educator|teach|nafme|wish education", "education|history|math|english|human development|students with disabilities|quiz bowl", "educat|teach|tutor|curriculum|instructional"],
+  "Kinesiology": ["kinesiolog|athletic training|pre.?pt|physical therapy|sports medicine|exercise|nutrition|pre-?health", "sport management|pre-?(med|physician)|premed|public health|fitness", "fitness|health|wellness|athletic|physical therap"],
+  "Sport Management": ["sport management|club management|athletic training|professional convention", "kinesiolog|marketing club|sales club|hospitality", "sports|athletic|event|partnership"],
+  "Sports Medicine": ["athletic training|sports medicine|pre.?pt|physical therapy|kinesiolog|pre-?(med|health|physician)|premed", "nutrition|exercise|public health|sport management|medlife|hosa\\b", "athletic|clinical|physical therap|medical"],
+  "Nursing": ["nurs|rho.? ?nu|pre-?health|public health|medlife|hosa\\b|marrow donor|gerontolog|first aid", "pre-?(med|physician|pt)|premed|nutrition|psych|human development|mindful", "nurs|clinical|patient|medical"],
+  "Nutrition and Exercise Physiology": ["nutrition|exercise|kinesiolog|food science|pre.?pt|physical therapy|athletic training|pre-?health|public health", "pre-?(med|physician|dental)|premed|fitness|sports medicine", "nutrition|dietet|wellness|fitness|food"],
+  "Speech and Hearing Sciences": ["speech|hearing|audiolog|students with disabilities|pre-?health", "psych|education|human development|public health|gerontolog|wish education", "speech|audiolog|clinical"],
+  "Biochemistry": ["biochem|molecular bio|chemistry|microbio|genetic|disease diag|undergraduate research|" + PRE, "biolog|public health|" + SCI, "biochem|biotech|chemist|pharma|life science|lab(oratory)? (assistant|tech)"],
+  "Genetics and Cell Biology": ["genetic|molecular bio|microbio|biolog|disease diag|undergraduate research|pre-?(med|health|physician)|premed", "biochem|chemistry club|public health|zoolog|" + SCI, "genetic|genomic|biotech|bioinformatic|life science|lab(oratory)? (assistant|tech)"],
+  "Microbiology": ["microbio|molecular bio|disease diag|public health|genetic|biolog|food science|undergraduate research|pre-?(med|health|pharm|physician)|premed", "biochem|chemistry club|one health|" + SCI, "microbio|biotech|quality|life science|lab(oratory)? (assistant|tech)"],
+  "Neuroscience": ["neuro|psych|molecular bio|undergraduate research|mindful|pre-?(med|health|physician)|premed", "biolog|biochem|public health|medlife|hosa\\b|genetic|" + SCI, "neuro|biotech|clinical|data scien|machine learning|life science"],
+};
+const wordRx = (s) => (s ? new RegExp('\\b(' + s + ')', 'i') : null);
+const MAJOR_RX = Object.fromEntries(Object.entries(MAJOR_WORDS).map(([k, [own, near, job]]) => [k, { own: wordRx(own), near: wordRx(near), job: wordRx(job) }]));
+// Clubs for veterinary and graduate students are not suggested to undergraduates.
+const NOT_UNDERGRAD = wordRx("veterinar|\\bcvm\\b|acvim|scaaep|theriogenology|behavior club|graduate student|educational psychology");
+// Events meant for the members of a group (elections, chapter meetings, study tables) are never picked as someone's action for the week.
+const INTERNAL = wordRx("officer elections?|elections?|chapter|council meeting|association meeting|hall government|member development|sign-?in|candidate orientation|capstone meeting|banquet|listening session|finals meeting|grading session|convocation|study tables?|study sessions?|study caf[eé]|office hours|tabling|promotional|fundraiser|soda sale");
+const NEW_GRAD = /new grad|recent grad|university grad|full[- ]time/i;
+
 // ---------- matching ----------
 const group = () => MAJOR_GROUP[state.major] || 'undecided';
 const isCarson = () => CARSON.includes(group());
-function fit(it) { // 0 not for this major, 1 open to all, 2 same college or related, 3 this major
-  const g = group(), G = it.g || [], B = it.boost || [];
-  if (g === 'undecided') return 1;
-  if (G.includes(g) || B.includes(g)) return 3;
-  if (isCarson() && (G.includes('biz') || B.includes('biz') || G.includes('business'))) return g === 'business' ? 3 : 2;
-  if ((it.g2 || []).includes(g)) return 2;
-  if (G.includes('all') || !G.length) return 1;
-  return 0;
+// Carson majors and the computing majors each have their own tag, so a tag is enough for them. Every other major goes by its words.
+const TAGGED = [...CARSON, 'cs'];
+function fit(it) { // 0 not for this major, 1 open to all, 2 related, 3 this major
+  const key = it.id;
+  if (memoFit.has(key)) return memoFit.get(key);
+  const f = fitNow(it);
+  memoFit.set(key, f);
+  return f;
+}
+function fitNow(it) {
+  const g = group(), G = it.g || [], B = it.boost || [], open = G.includes('all') || !G.length;
+  if (it.type === 'club' && NOT_UNDERGRAD.test(it.title)) return 0;
+  if (it.sub === 'posting' && !G.length) return 0; // a posting has to match the major. It is never just "open to all"
+  if (g === 'undecided') return it.sub === 'posting' ? 0 : it.type === 'club' || it.type === 'event' || open ? 1 : 0; // still exploring: clubs, events and things open to all
+  if ((it.m || []).includes(state.major)) return 3; // hand-checked for this major
+  if (TAGGED.includes(g)) {
+    if (G.includes(g) || B.includes(g)) return 3;
+    if (isCarson() && (G.includes('biz') || B.includes('biz') || G.includes('business'))) return g === 'business' ? 3 : 2;
+    if ((it.g2 || []).includes(g)) return 2;
+  } else {
+    const W = MAJOR_RX[state.major];
+    if (W) {
+      if (it.sub === 'posting') return W.job && W.job.test(it.title) ? 3 : 0;
+      const hay = it.type === 'event' ? it.title + ' | ' + (it.org || '') : it.title;
+      if (W.own.test(hay)) return 3;
+      if (W.near && W.near.test(hay)) return 2;
+    }
+  }
+  if (it.type === 'event') return 1; // a campus event is open to everyone, whoever hosts it
+  return open ? 1 : 0;
 }
 function eligible(it) {
   if (it.yrs && !it.yrs.includes(state.year)) return false;
+  if (it.notYrs && it.notYrs.includes(state.year)) return false; // for example next year's scholarship application for a senior
   if (state.scope === 'wsu' && it.scope === 'beyond') return false;
   if (!state.paid && it.cost === 'paid') return false;
   if (it.support && !state.support) return false;
@@ -175,7 +275,7 @@ function eligible(it) {
 }
 const forYou = (it) => eligible(it) && fit(it) > 0 && it.kind !== 'greek' && !it.greek && state.interests.includes(it.type);
 
-let memoOcc = new Map(), memoScore = new Map();
+let memoOcc = new Map(), memoScore = new Map(), memoFit = new Map();
 function occs(it) { // upcoming dated occurrences
   if (memoOcc.has(it.id)) return memoOcc.get(it.id);
   const out = [], now = new Date(), t0 = dayStart(now);
@@ -223,23 +323,43 @@ function score(it) {
   }
   if (it.type === 'club') { s += Math.min(5, Math.log2((it.members || 0) + 1)); if (it.meet) s += 2; }
   if (it.type === 'event') { if (it.career) s += 5; if (it.perks) s += 3; if (it.res) s -= 5; if (/study table|tabling|office hours|promotional/i.test(it.title)) s -= 6; }
-  if (it.sub === 'posting') { if (!it.yrs && state.year <= 2) s -= 8; if (state.year >= 3) s += 10; if (it.posted && (now - P(it.posted)) / 864e5 <= 14) s += 2; if (it.wa) s += 1; }
+  if (it.sub === 'posting') { if (!it.yrs && state.year <= 2) s -= 8; if (state.year === 3) s += 10; if (it.posted && (now - P(it.posted)) / 864e5 <= 14) s += 2; if (it.wa) s += 1; }
   memoScore.set(it.id, s);
   return s;
 }
 const farDate = (it) => { const o = it.dates && it.dates.length ? occs(it)[0] : null; return !!o && daysTo(o.s) > 14; };
 const ranked = (list) => list.map((it) => [score(it), it]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+const sameAs = (it) => it.title.toLowerCase().replace(/[^a-z]+/g, ' ').trim().slice(0, 28);
 function picks(n) {
-  const out = [], cnt = {}, now = Date.now();
+  const out = [], cnt = {}, seen = new Set(), now = Date.now();
   if (n <= 0) return out;
-  for (const it of ranked(ITEMS.filter((x) => forYou(x) && !state.list[x.id] && !state.swapped[x.id] && !farDate(x)))) {
-    const k = it.sub === 'posting' ? 'posting' : it.type;
-    if ((cnt[k] || 0) >= (n <= 3 ? 1 : 2)) continue;
-    if (it.type === 'event') { const o = occs(it)[0]; if (!o || o.s - now > 14 * 864e5) continue; }
-    if (state.away && it.scope === 'wsu' && (it.type === 'event' || it.type === 'club')) continue;
-    cnt[k] = (cnt[k] || 0) + 1; out.push(it);
-    if (out.length >= n) break;
-  }
+  const pool = ranked(ITEMS.filter((x) => forYou(x) && !state.list[x.id] && !state.swapped[x.id] && !farDate(x)));
+  // An action has to be something this student can do this week.
+  const doable = (it) => {
+    if (it.type === 'event') {
+      const o = occs(it)[0];
+      if (!o || o.s - now > 14 * 864e5) return false;
+      if (it.res || it.greek || INTERNAL.test(it.title)) return false; // for one hall's residents or one group's members
+      if (seen.has(sameAs(it))) return false; // a second session of the same event
+    }
+    if (it.sub === 'posting' && state.year === 1) return false; // summer internships rarely take first-years. The hand-checked early programs cover them
+    if (it.sub === 'posting' && state.year === 4 && !NEW_GRAD.test(it.title)) return false; // a senior graduates before a summer internship starts
+    if (it.src === 'curated' && it.ask) return false; // no meeting time and no page of its own to act on
+    if (state.away && it.scope === 'wsu' && (it.type === 'event' || it.type === 'club')) return false;
+    return true;
+  };
+  const take = (list, cap) => {
+    for (const it of list) {
+      if (out.length >= n) return;
+      if (out.includes(it) || !doable(it)) continue;
+      const k = it.sub === 'posting' ? 'posting' : it.type;
+      if ((cnt[k] || 0) >= cap) continue;
+      cnt[k] = (cnt[k] || 0) + 1; seen.add(sameAs(it)); out.push(it);
+    }
+  };
+  // Things that fit the major come first and may take one more slot of a kind. What is open to everyone fills the rest.
+  const cap = n <= 3 ? 1 : 2, strong = pool.filter((it) => fit(it) >= 2);
+  take(strong, cap); take(strong, cap + 1); take(pool, cap);
   return out;
 }
 function reasons(it) {
@@ -763,7 +883,7 @@ function sheet() {
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     <div class="btnrow">${it.gone ? `<button class="btn" data-act="remove" data-id="${id}">Remove</button>` : e ? `${checkBtn(id, 'Mark done', e.done)}<button class="btn" data-act="${e.later ? 'remove' : 'drop'}" data-id="${id}">${ico('x')}Remove from ${e.later ? 'My List' : 'this week'}</button>${e.done ? '' : `<button class="btn" data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}` : moves().sugg.some((x) => x.id === it.id) ? `${checkBtn(id, 'Mark done')}<button class="btn" data-act="drop" data-id="${id}">${ico('x')}Remove from this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Move to My List</button>`}`
       : `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Save to My List</button>`}`}
-      ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${ico('ext')}${it.sub === 'posting' ? 'Open posting' : 'Open page'}</a>` : ''}${it.involveUrl ? `<a class="btn" href="${esc(it.involveUrl)}" target="_blank" rel="noopener">${ico('ext')}Involve page</a>` : ''}${igLink(it, 'btn')}</div>
+      ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${ico('ext')}${it.sub === 'posting' ? 'Open posting' : esc(it.cta || (it.type === 'event' ? 'Event page' : it.type === 'club' ? 'Club page on Involve' : 'Open page'))}</a>` : ''}${igLink(it, 'btn')}</div>
     ${it.gone ? '' : `<div><b>Add to your calendar</b>${O.slice(0, 4).map((o, i) => calRow(o, i, o.weekly ? 'Weekly meeting' : o.label, `${fmtDay(o.s)}${o.allDay ? '' : ', ' + fmtTime(o.s)}${o.weekly ? ', repeats weekly' : ''}`)).join('') || (rem ? calRow(rem, 'r', 'No fixed date', `Reminder on ${DOWL[rem.s.getDay()]} at ${fmtTime(rem.s)}, your planning time`) : '')}</div>`}
     ${!it.gone && (it.ask || (it.type === 'club' && !it.meet)) ? `<div class="askbox"><b>Ask the organizer</b><span id="asktext">${esc(askText(it))}</span><div><button class="btn" data-act="copyask">Copy message</button></div></div>` : ''}
     <p class="sheet-foot">${it.src === 'curated' ? `Hand-checked ${builtLabel(it.checked)}.` : it.src === 'involve' ? `From WSU Involve, updated ${builtLabel(META.inv && META.inv.builtAt)}.` : it.src === 'employer' ? `From the employer's career page, updated ${builtLabel(META.jobs && META.jobs.builtAt)}.` : ''} Confirm details with the organizer before you go.${it.gone || e ? '' : ` <button class="textlink" data-act="never" data-id="${id}">Don't suggest this again</button>`}</p></div>`;
@@ -878,7 +998,7 @@ function fitSelects() { // size each sentence dropdown to its chosen word
   });
 }
 function paint() {
-  memoOcc = new Map(); memoScore = new Map();
+  memoOcc = new Map(); memoScore = new Map(); memoFit = new Map();
   if (!loaded) return;
   $('#view').innerHTML = RENDER[ui.view]();
   shell(); sheet(); fitSelects();
@@ -886,7 +1006,7 @@ function paint() {
   if (day) day.parentElement.scrollLeft = Math.max(0, day.offsetLeft - 90);
 }
 function refreshResults() {
-  memoOcc = new Map(); memoScore = new Map();
+  memoOcc = new Map(); memoScore = new Map(); memoFit = new Map();
   const el = $('#results');
   if (el && RESULTS[ui.view]) el.innerHTML = RESULTS[ui.view](); else paint();
 }
