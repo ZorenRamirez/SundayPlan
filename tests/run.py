@@ -59,6 +59,7 @@ async def main():
         await pg.fill('#askq','any pizza?'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(600); out['ask_msgs']=await pg.locator('.msg').count()
         await pg.click('.msg.ai .aichip >> nth=0'); out['ask_chip_opens']=await pg.locator('#sheetwrap:not([hidden])').count()
         # other pages still fine
+        await pg.goto(URL+'#internships'); await pg.wait_for_selector('.cover.mini'); out['handshake_links']=await pg.locator('a[href*="joinhandshake.com"]').count()
         for h in ['list','clubs','internships','search','you']:
             await pg.goto(URL+'#'+h); await pg.wait_for_selector('.cover.mini')
         await pg.click('.dd.box >> nth=0 >> summary'); await pg.wait_for_timeout(200); await pg.screenshot(path='tests/shots/5-you.png')

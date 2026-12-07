@@ -671,6 +671,8 @@ function jobResults() {
   if (!L.length) return '<p class="empty">No postings match these filters.</p>';
   return `<div class="list">${L.slice(0, ui.lim.jobs).map(postRow).join('')}</div>${moreBtn('jobs', Math.min(ui.lim.jobs, L.length), L.length)}`;
 }
+// Plain links out. The app does not read Handshake or the career center's site: both need WSU's permission first.
+const HS_LINKS = [['Jobs and internships', 'https://wsu.joinhandshake.com/stu/postings'], ['Career events', 'https://wsu.joinhandshake.com/stu/events'], ['Career center calendar', 'https://ascc.wsu.edu/events/']];
 function vInternships() {
   const prog = ranked(ITEMS.filter((it) => it.src === 'curated' && ['career', 'program', 'competition', 'scholarship'].includes(it.type) && eligible(it) && fit(it) > 0)).slice(0, 6);
   const evs = ITEMS.filter((it) => it.type === 'event' && it.career && occs(it).length && !it.greek).sort(byStart).slice(0, 4);
@@ -681,7 +683,9 @@ function vInternships() {
     ${evs.length ? `<section class="block"><div class="block-head"><h2>Career events on campus</h2><small>From WSU Involve</small></div><div class="evgrid">${evs.map((it) => oc(it)).join('')}</div></section>` : ''}
     <section class="block"><div class="block-head"><h2>Open postings</h2><small>${posts.length} live from employer career pages</small></div>
       <div class="btnrow">${pills('jobField', [['', 'All fields'], ...fields.map((f) => [f, f])])}<button class="pill" data-act="toggle" data-k="jobWA" aria-pressed="${ui.jobWA}">Washington or remote</button></div>
-      <div id="results" class="tools">${jobResults()}</div></section></div>`;
+      <div id="results" class="tools">${jobResults()}</div></section>
+    <section class="block"><div class="block-head"><h2>See more on Handshake</h2><small>WSU's job board. You sign in with your WSU account.</small></div>
+      <div class="btnrow">${HS_LINKS.map(([label, url]) => `<a class="btn" href="${url}" target="_blank" rel="noopener">${ico('ext')}${label}</a>`).join('')}</div></section></div>`;
 }
 
 // ---------- Search ----------

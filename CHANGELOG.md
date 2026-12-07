@@ -2,6 +2,11 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-07 · Links out to Handshake and the career center
+
+- The Internships page ends with "See more on Handshake": links to WSU Handshake's jobs and career events, and to the career center's public calendar. A student signs in to Handshake with their own WSU account
+- The app does not read Handshake or the career center's site. Handshake's data is only available through the career center, and the career center site's terms ask for written permission before its content is reused for commercial purposes. Both are being asked for by email. Until there is a yes, these are links only
+
 ## 2026-12-07 · Apple Calendar that opens on an iPhone
 
 - On the public link, the Apple Calendar button on a campus event is now a link to a ready-made calendar file. iPhone Safari opens that straight into Add to Calendar. Before, the file was made inside the page, which Safari on a phone does not reliably hand to Calendar
