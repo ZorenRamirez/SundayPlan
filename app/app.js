@@ -80,7 +80,7 @@ function normalize(s) {
 }
 let state = (() => { try { return normalize(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return normalize(null); } })();
 const ui = { view: 'week', open: null, hDay: '', hTab: 'you', clubDay: '', clubCat: '', clubQ: '', clubAll: false, jobField: '', jobWA: false,
-  exQ: '', exType: '', exScope: '', calMonth: null, calSel: '', confirmReset: false, hMore: false, scrollTo: null, lim: { clubs: 12, jobs: 15, ex: 18 } };
+  exQ: '', exType: '', exScope: '', calMonth: null, calSel: '', confirmReset: false, dropped: null, hMore: false, scrollTo: null, lim: { clubs: 12, jobs: 15, ex: 18 } };
 
 let remote = null, remoteOK = false, saveTimer = null, writing = false, dirty = false;
 function save() {
@@ -456,7 +456,7 @@ const addBtn = (it) => { // Add, or once it is on the plan, a small menu with Ma
   const where = e.later ? 'My List' : 'this week';
   return `<details class="menu added"><summary class="add on" aria-label="On your plan, ${where}. Options for ${esc(it.title)}">${ico('check')}<span>${e.done ? 'Done' : e.later ? 'My List' : 'This week'}</span></summary><div class="menu-list">
     <button data-act="done" data-id="${id}">${e.done ? 'Not done yet' : 'Mark done'}</button>${e.done ? '' : `<button data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}
-    <button data-act="remove" data-id="${id}">Remove from ${where}</button></div></details>`;
+    <button data-act="${e.later ? 'remove' : 'drop'}" data-id="${id}">Remove from ${where}</button></div></details>`;
 };
 // The Apple Calendar control. Where a ready-made file exists it is a plain link, which iPhone Safari opens straight
 // into Add to Calendar. Otherwise it is a button that makes the file in the page.
@@ -500,15 +500,16 @@ function keyDates() {
 }
 const dl = ([it, o, i]) => `<article class="dl t-${look(it)[0]}" data-open="${esc(it.id)}"><button class="dl-main" data-act="open" data-id="${esc(it.id)}"><span class="dl-n"><b>${daysTo(o.s)}</b>days</span><span class="dl-txt"><strong>${esc(it.title)}</strong><em>${esc(o.label)} · ${MON[o.s.getMonth()]} ${o.s.getDate()}</em></span></button>${calMenu(it, i)}</article>`;
 
-function ogRow(x) {
+function ogRow(x, week) { // week: one of this week's actions, shown on My List with the same done and remove buttons
   const { it, e } = x, id = esc(x.id), o = it.gone ? null : occs(it)[0], dated = o && !o.weekly;
   const past = e && !e.done && e.when && e.when < Date.now(), n = dated ? daysTo(o.s) : null;
-  const count = e && e.done ? '<b>✓</b>done' : n != null ? `<b>${n}</b>${n === 1 ? 'day' : 'days'}` : '<b class="sm">Any</b>time';
+  const count = e && e.done ? '<b>✓</b>done' : n != null ? `<b>${n}</b>${n === 1 ? 'day' : 'days'}` : week ? '<b class="sm">This</b>week' : '<b class="sm">Any</b>time';
   const sub = it.gone ? 'No longer listed' : past ? 'The date has passed. Did you finish it?' : dated ? `${o.label} · ${MON[o.s.getMonth()]} ${o.s.getDate()}` : it.org || kindLabel(it);
-  const side = !e ? `<button class="btn dark" data-act="track" data-id="${id}">${ico('plus')}Add</button>`
+  const side = week ? (e && e.done ? checkBtn(id, 'Done', true, 'Done. Undo: ' + esc(it.title)) : `${checkBtn(id, 'Done', false, 'Mark done: ' + esc(it.title))}<button class="btn" data-act="drop" data-id="${id}" aria-label="Remove from this week: ${esc(it.title)}">Remove</button>`)
+    : !e ? `<button class="btn dark" data-act="track" data-id="${id}">${ico('plus')}Add</button>`
     : e.done ? checkBtn(id, 'Done', true, 'Done. Undo: ' + esc(it.title))
     : `<button class="btn" data-act="toweek" data-id="${id}">Do this week</button>${checkBtn(id, 'Done', false, 'Mark done: ' + esc(it.title))}${calMenu(it)}`;
-  return `<article class="dl og t-${look(it)[0]}${e ? '' : ' suggested'}${e && e.done ? ' done' : ''}" data-open="${id}"><button class="dl-main" data-act="open" data-id="${id}"><span class="dl-n">${count}</span><span class="dl-txt"><strong>${esc(it.title)}</strong><em>${esc(sub)}</em>${it.gone || (e && e.done) ? '' : `<em class="og-next">Next: ${esc(step(it))}</em>`}</span></button><div class="og-side">${side}</div></article>`;
+  return `<article class="dl og t-${look(it)[0]}${e || week ? '' : ' suggested'}${e && e.done ? ' done' : ''}" data-open="${id}"><button class="dl-main" data-act="open" data-id="${id}"><span class="dl-n">${count}</span><span class="dl-txt"><strong>${esc(it.title)}</strong><em>${esc(sub)}</em>${it.gone || (e && e.done) ? '' : `<em class="og-next">Next: ${esc(step(it))}</em>`}</span></button><div class="og-side">${side}</div></article>`;
 }
 
 // ---------- campus feed ----------
@@ -542,12 +543,13 @@ function moveCard(m, i) {
   const overdue = e && !e.done && e.when && e.when < Date.now() - 36e5;
   const mode = !e ? 'suggested' : e.done ? 'done' : overdue ? 'ask' : 'pinned';
   const actions = {
-    suggested: `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to my week</button><button class="btn" data-act="swap" data-id="${id}">Swap</button>`,
-    pinned: `${checkBtn(id, 'Mark done')}<button class="btn" data-act="remove" data-id="${id}">${ico('x')}Remove</button>${calMenu(it)}`,
+    // A pick is already one of this week's actions, so it gets the same two buttons as one you added: done, or remove.
+    suggested: `${checkBtn(id, 'Mark done')}<button class="btn" data-act="drop" data-id="${id}">${ico('x')}Remove</button>${calMenu(it)}`,
+    pinned: `${checkBtn(id, 'Mark done')}<button class="btn" data-act="drop" data-id="${id}">${ico('x')}Remove</button>${calMenu(it)}`,
     ask: `${checkBtn(id, 'I went')}<button class="btn" data-act="remove" data-id="${id}">Missed it</button>`,
     done: checkBtn(id, 'Done', true),
   }[mode];
-  return `<article class="move t-${tone} ${mode}" data-open="${id}" style="--i:${i}"><div class="move-band"><span class="move-n">${mode === 'done' ? '✓' : i + 1}</span><span class="eyebrow">${kindLabel(it)}<br>${{ suggested: 'Suggested', done: 'Done', ask: 'Did you go?', pinned: 'On your plan' }[mode]}</span>${big(icon)}</div>
+  return `<article class="move t-${tone} ${mode}" data-open="${id}" style="--i:${i}"><div class="move-band"><span class="move-n">${mode === 'done' ? '✓' : i + 1}</span><span class="eyebrow">${kindLabel(it)}<br>${{ suggested: 'Picked for you', done: 'Done', ask: 'Did you go?', pinned: 'Added by you' }[mode]}</span>${big(icon)}</div>
     <div class="move-body"><h3><button data-act="open" data-id="${id}">${esc(it.title)}</button></h3>
     ${it.gone || mode === 'done' ? '' : `<p class="move-why">${esc(reasons(it).slice(0, 2).join(' · '))}</p><p class="move-next">${esc(step(it))}</p>`}
     <p class="move-meta">${it.type === 'event' ? '' : `<span>${ico('clock')}${mins(it)} min</span>`}${w ? `<span>${ico('cal')}${esc(w)}</span>` : ''}</p>
@@ -579,8 +581,10 @@ function vWeek() {
 // ---------- My List ----------
 function vList() {
   const O = ongoing(6, true), open = O.mine.filter((x) => !x.e.done), done = O.mine.filter((x) => x.e.done), M = moves();
-  return `${cover({ mini: true, h1: 'My List', lead: '<div class="madlib">Bigger things you are working toward. No rush this week.</div>' })}<div class="wrap">
-    <section class="block"><div class="block-head"><h2>On my list</h2><small>${open.length} ${open.length === 1 ? 'thing' : 'things'}, soonest first</small></div>
+  return `${cover({ mini: true, h1: 'My List', lead: '<div class="madlib">Everything on your plan: this week, then the bigger things.</div>' })}<div class="wrap">
+    <section class="block"><div class="block-head"><h2>This week</h2><small>${M.done.length} of ${M.total} done</small></div>
+      ${M.all.length ? `<div class="dls ogs">${M.all.map((x) => ogRow(x, true)).join('')}</div>` : '<p class="empty">No actions fit right now. Open You and turn on more kinds of things.</p>'}</section>
+    <section class="block"><div class="block-head"><h2>Bigger things</h2><small>${open.length} ${open.length === 1 ? 'thing' : 'things'}, soonest first</small></div>
       ${open.length ? `<div class="dls ogs">${open.map(ogRow).join('')}</div>` : '<p class="empty">Nothing saved yet. Add one from below, or tap Add on any card with a later date.</p>'}</section>
     ${O.sugg.length ? `<section class="block"><div class="block-head"><h2>Worth adding</h2><small>Picked for a ${YEARS[state.year].toLowerCase()} in ${esc(state.major)}</small></div><div class="dls ogs">${O.sugg.map(ogRow).join('')}</div></section>` : ''}
     ${done.length ? `<section class="block"><div class="block-head"><h2>Done</h2><small>Clears at the start of next week</small></div><div class="dls ogs">${done.map(ogRow).join('')}</div></section>` : ''}
@@ -592,8 +596,8 @@ function monthData(mo) {
   const days = {}, put = (k) => (days[k] = days[k] || { mine: [], dates: [], n: 0 });
   const y = mo.getFullYear(), m = mo.getMonth(), last = new Date(y, m + 1, 0).getDate(), t0 = dayStart(new Date());
   const inMonth = (d) => d.getFullYear() === y && d.getMonth() === m;
-  for (const id of Object.keys(state.list)) {
-    const it = BYID[id], e = state.list[id];
+  for (const id of [...Object.keys(state.list), ...moves().sugg.map((x) => x.id)]) { // this week's picks count as on your plan
+    const it = BYID[id], e = state.list[id] || { done: false };
     if (!it) continue;
     if (it.type === 'event' && it.start) { const d = P(it.start); if (inMonth(d)) put(ymd(d)).mine.push({ it, t: fmtTime(d), done: e.done }); }
     else if (it.dates && it.dates.length) it.dates.forEach((x) => { if (inMonth(P(x.date))) put(x.date).mine.push({ it, t: x.start ? fmtTime(P(x.date + 'T' + x.start)) : '', label: x.label, done: e.done }); });
@@ -757,7 +761,8 @@ function sheet() {
     <div class="sheet-body"><div class="badges">${badges(it, 5)}</div>${it.sum ? `<p>${esc(it.sum)}</p>` : ''}
     ${it.gone ? '' : `<div class="nextbox"><b>Next step</b><span>${esc(step(it))}</span>${nextNote(it) ? `<small>${esc(nextNote(it))}</small>` : ''}</div>`}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
-    <div class="btnrow">${it.gone ? `<button class="btn" data-act="remove" data-id="${id}">Remove</button>` : e ? `${checkBtn(id, 'Mark done', e.done)}<button class="btn" data-act="remove" data-id="${id}">${ico('x')}Remove from ${e.later ? 'My List' : 'this week'}</button>${e.done ? '' : `<button class="btn" data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}` : `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Save to My List</button>`}`}
+    <div class="btnrow">${it.gone ? `<button class="btn" data-act="remove" data-id="${id}">Remove</button>` : e ? `${checkBtn(id, 'Mark done', e.done)}<button class="btn" data-act="${e.later ? 'remove' : 'drop'}" data-id="${id}">${ico('x')}Remove from ${e.later ? 'My List' : 'this week'}</button>${e.done ? '' : `<button class="btn" data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}` : moves().sugg.some((x) => x.id === it.id) ? `${checkBtn(id, 'Mark done')}<button class="btn" data-act="drop" data-id="${id}">${ico('x')}Remove from this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Move to My List</button>`}`
+      : `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Save to My List</button>`}`}
       ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${ico('ext')}${it.sub === 'posting' ? 'Open posting' : 'Open page'}</a>` : ''}${it.involveUrl ? `<a class="btn" href="${esc(it.involveUrl)}" target="_blank" rel="noopener">${ico('ext')}Involve page</a>` : ''}${igLink(it, 'btn')}</div>
     ${it.gone ? '' : `<div><b>Add to your calendar</b>${O.slice(0, 4).map((o, i) => calRow(o, i, o.weekly ? 'Weekly meeting' : o.label, `${fmtDay(o.s)}${o.allDay ? '' : ', ' + fmtTime(o.s)}${o.weekly ? ', repeats weekly' : ''}`)).join('') || (rem ? calRow(rem, 'r', 'No fixed date', `Reminder on ${DOWL[rem.s.getDay()]} at ${fmtTime(rem.s)}, your planning time`) : '')}</div>`}
     ${!it.gone && (it.ask || (it.type === 'club' && !it.meet)) ? `<div class="askbox"><b>Ask the organizer</b><span id="asktext">${esc(askText(it))}</span><div><button class="btn" data-act="copyask">Copy message</button></div></div>` : ''}
@@ -852,7 +857,7 @@ const RENDER = { week: vWeek, list: vList, calendar: vCalendar, clubs: vClubs, i
 const RESULTS = { clubs: clubResults, internships: jobResults, search: searchResults };
 const LIMITS = { clubs: 12, jobs: 15, ex: 18 };
 function shell() {
-  const n = Object.values(state.list).filter((e) => !e.done && !e.later).length, nl = Object.values(state.list).filter((e) => !e.done && e.later).length;
+  const M = moves(), n = M.open.length + M.sugg.length, nl = Object.values(state.list).filter((e) => !e.done && e.later).length;
   const badge = (v) => (v === 'week' ? n : v === 'list' ? nl : 0);
   $('#bar').innerHTML = `<a class="brand" href="#week" aria-label="Sundae, this week">${LOGO}<span>Sundae</span></a>`
     + `<div class="tabs" role="group" aria-label="Pages">` + VIEWS.map(([v, l]) => `<a class="tab" href="#${v}"${ui.view === v ? ' aria-current="page"' : ''}>${l}${badge(v) ? `<span class="n">${badge(v)}</span>` : ''}</a>`).join('') + `</div>`
@@ -898,9 +903,9 @@ function route() {
   if (ui.view === 'search') { const s = $('#sq'); if (s) s.focus(); }
 }
 let toastTimer = null;
-function toast(msg, undoId) { // undoId: show an Undo button that takes that item back off the plan
+function toast(msg, undoId, undoAct = 'remove') { // undoId: show an Undo button. By default it takes that item back off the plan
   const t = $('#toast');
-  t.innerHTML = `<span>${esc(msg)}</span>${undoId ? `<button data-act="remove" data-id="${esc(undoId)}">Undo</button>` : ''}`;
+  t.innerHTML = `<span>${esc(msg)}</span>${undoId ? `<button data-act="${undoAct}" data-id="${esc(undoId)}">Undo</button>` : ''}`;
   t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, undoId ? 4500 : 2600);
 }
 function confetti() {
@@ -946,7 +951,12 @@ document.addEventListener('click', (ev) => {
       if (state.list[id] && state.list[id].done) { if (!was && weekComplete()) { confetti(); toast('Week complete. The sun is up.'); } else toast('Done. Nice work.'); }
       break;
     }
-    case 'swap': state.swapped[id] = Date.now(); commit(); break;
+    case 'drop': { // take an action off this week. It stays out of this week's picks, and another one fills the gap.
+      ui.dropped = { id, e: state.list[id] || null };
+      delete state.list[id]; state.swapped[id] = Date.now(); commit(); toast('Removed from this week', id, 'undrop'); break; }
+    case 'undrop': { const d = ui.dropped;
+      if (d && d.id === id) { delete state.swapped[id]; if (d.e) state.list[id] = d.e; ui.dropped = null; commit(); toast('Back on this week'); }
+      break; }
     case 'never': state.dismissed[id] = 1; state.skips.push({ id, t: Date.now(), type: it && it.type, reason: 'Not interested' }); ui.open = null; toast('Got it. You will see less like this.'); commit(); break;
     case 'apple': { const o = it && calOcc(it, b.dataset.o); if (o) saveIcs(fileName(it.title), ics([[it, o]])); break; }
     case 'applesum': { const o = reminderOcc(SUM_IT); if (o) saveIcs('Sundae weekly reminder.ics', ics([[SUM_IT, { ...o, label: 'Plan my week' }, 'FREQ=WEEKLY;BYDAY=' + BYDAY[Number(state.sumDay)]]])); break; }

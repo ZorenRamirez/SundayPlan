@@ -225,7 +225,6 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
 .move-meta span { display: inline-flex; align-items: center; gap: 5px; }
 .move-meta svg { width: 14px; height: 14px; }
 .move .btnrow { margin-top: auto; padding-top: 6px; }
-.move.suggested { border-style: dashed; border-width: 1.5px; }
 .move.done .move-band { background: var(--ok); color: var(--ok-ink); }
 .move.done h3 { text-decoration: line-through; color: var(--muted); }
 .move.done .move-n { animation: pop .45s; }

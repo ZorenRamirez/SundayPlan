@@ -2,6 +2,13 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-07 · The week's actions are simply yours: Done or Remove
+
+- A picked action no longer asks to be added. Every card under This week's actions has the same two buttons: Mark done and Remove. Marking a pick done counts it straight away
+- Remove takes an action off this week and another one fills the gap. It stays out of this week's picks, and Undo puts it back
+- My List now starts with a This week section, so the whole plan is in one place: this week's actions, then the bigger things
+- The This week tab counts every action still open, the calendar treats this week's picks as on your plan, and picks get the calendar menu too
+
 ## 2026-12-07 · Handshake links and a shorter home cover
 
 - The home cover is shorter so this week's actions show without scrolling. The greeting is smaller and sits on one line on a laptop, the progress chips sit beside the year and major line, and the sun and hills are smaller. On a 1288 by 725 laptop screen the first action card went from 136 of its 349 pixels showing to 333. The titles on the other pages came down to the same size so the home page is not the odd one out
