@@ -2,6 +2,14 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-07 · A week that starts at three and is yours to change
+
+- Every week opens with three picked actions. The fixed choice of 2, 3 or 5 a week is gone from the You page
+- Removing an action no longer brings in another one. The week just gets shorter, down to none if you like, and the other actions stay exactly as they were
+- "Add another action" under the cards adds one more pick at a time and keeps the ones already there
+- The week's picks are now chosen once and saved, so they do not reshuffle when you remove one or reload. They are chosen again at the start of a new week, or when you change your major, year or what you want to see
+- Checked in a scripted browser: remove, undo, reload, add one, add several, mark done, an empty week, a new week and a major change
+
 ## 2026-12-07 · Picks that fit the major, and links that go to the right page
 
 Checked by generating the picks for all 74 majors in all four years, before and after.

@@ -16,7 +16,6 @@ const DOWL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-const COMMIT = { light: [60, 'Light', 'about an hour a week'], steady: [150, 'Steady', 'two to three hours a week'], allin: [300, 'All in', 'five hours or more a week'] };
 const SKIPS = ['No time this week', 'Did not want to go alone', 'Not interested', 'Listing looked wrong'];
 const CARSON = ['finance', 'accounting', 'marketing', 'management', 'mis', 'entrepreneurship', 'intlbus', 'hospitality', 'business'];
 const m = (g, names) => names.split('|').map((n) => [g, n]);
@@ -69,13 +68,15 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 // ---------- state ----------
 const DEF = { name: '', major: 'Finance', year: 1, interests: Object.keys(TYPES), commit: 'steady', scope: 'both', paid: true, away: false, busy: [],
-  list: {}, swapped: {}, dismissed: {}, skips: [], doneLog: [], sumDay: 0, sumTime: '18:00', welcome: true, updatedAt: 0 };
+  list: {}, swapped: {}, dismissed: {}, skips: [], doneLog: [], sumDay: 0, sumTime: '18:00', welcome: true, updatedAt: 0, picks: null, weekOf: 0 };
+const START_PICKS = 3; // every week opens with three picked actions. The student removes some or adds more from there
 function normalize(s) {
   const out = { ...clone(DEF), ...(s && typeof s === 'object' ? s : {}) };
   if (!MAJOR_GROUP[out.major]) out.major = 'Finance';
   out.year = Math.min(4, Math.max(1, Number(out.year) || 1));
   for (const k of ['interests', 'busy', 'skips', 'doneLog']) if (!Array.isArray(out[k])) out[k] = clone(DEF[k]);
   for (const k of ['list', 'dismissed', 'swapped']) if (!out[k] || typeof out[k] !== 'object') out[k] = {};
+  if (!Array.isArray(out.picks)) out.picks = null; // null: choose this week's picks afresh
   return out;
 }
 let state = (() => { try { return normalize(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { return normalize(null); } })();
@@ -357,9 +358,10 @@ function picks(n) {
       cnt[k] = (cnt[k] || 0) + 1; seen.add(sameAs(it)); out.push(it);
     }
   };
-  // Things that fit the major come first and may take one more slot of a kind. What is open to everyone fills the rest.
-  const cap = n <= 3 ? 1 : 2, strong = pool.filter((it) => fit(it) >= 2);
-  take(strong, cap); take(strong, cap + 1); take(pool, cap);
+  // Things that fit the major come first, then what is open to everyone, a few of each kind at a time. The order never depends
+  // on n, so asking for one more action keeps the ones already shown and adds one.
+  const strong = pool.filter((it) => fit(it) >= 2);
+  take(strong, 1); take(strong, 2); take(pool, 1); take(strong, 3); take(pool, 2); take(strong, 6); take(pool, 6);
   return out;
 }
 function reasons(it) {
@@ -456,7 +458,6 @@ async function saveIcs(name, data) {
 const fileName = (s) => 'Sundae ' + String(s).replace(/[^A-Za-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) + '.ics';
 
 // ---------- the week's plan ----------
-const MOVES = { light: 2, steady: 3, allin: 5 };
 function persistLocal() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode: keep going in memory */ } }
 function rollover() { // a new week clears finished moves and last week's swaps
   const ws = +weekStart(new Date());
@@ -468,6 +469,7 @@ function rollover() { // a new week clears finished moves and last week's swaps
 function addToList(id, later) { // later: true = My List, false = this week, undefined = decide by its date
   const it = BYID[id];
   if (!it || state.list[id]) return null;
+  if (state.picks) state.picks = state.picks.filter((x) => x !== id); // a pick that is saved, done or moved leaves the picks. Nothing replaces it
   const o = occs(it)[0], far = later == null ? farDate(it) : later;
   state.list[id] = { at: Date.now(), done: false, later: !!far, when: o && !o.weekly ? +(o.allDay ? addDays(o.s, 1) : o.e || o.s) : null, snap: { title: it.title, type: it.type, sub: it.sub, org: it.org, url: it.url, cats: it.cats, kind: it.kind } };
   return far ? 'later' : 'week';
@@ -486,14 +488,21 @@ function streak() {
   while (weeks.has(+w)) { n++; w = addDays(w, -7); }
   return n;
 }
+// This week's picked actions are chosen once, three of them, when the week starts (or when the student changes their major, year
+// or what they want). After that the list only changes when the student removes one or asks for another.
+function weekPicks() {
+  const ws = +weekStart(new Date());
+  if (loaded && (state.weekOf !== ws || !state.picks)) { state.weekOf = ws; state.picks = picks(START_PICKS).map((it) => it.id); persistLocal(); }
+  return (state.picks || []).map((id) => BYID[id]).filter((it) => it && !state.list[it.id] && !state.dismissed[it.id] && (it.type !== 'event' || occs(it).length));
+}
+const REPLAN = ['year', 'major', 'scope', 'paid', 'interests', 'away']; // settings that change what fits, so the week's picks are chosen again
 function moves() {
   const L = state.list;
   const ids = Object.keys(L).sort((a, b) => (L[a].done - L[b].done) || ((L[a].when || 9e15) - (L[b].when || 9e15)) || (L[a].at - L[b].at));
   const mine = ids.map((id) => ({ id, it: getItem(id), e: L[id] })).filter((x) => x.it && !x.e.later);
   const open = mine.filter((x) => !x.e.done), done = mine.filter((x) => x.e.done);
-  const target = MOVES[state.commit] || 3;
-  const sugg = picks(Math.max(0, target - mine.length)).map((it) => ({ id: it.id, it, e: null }));
-  return { all: [...open, ...sugg, ...done], open, done, sugg, target, total: Math.max(target, mine.length) };
+  const sugg = weekPicks().map((it) => ({ id: it.id, it, e: null }));
+  return { all: [...open, ...sugg, ...done], open, done, sugg, total: mine.length + sugg.length };
 }
 function ongoing(max = 3, always = false) { // My List: bigger things with later dates, plus a few worth adding
   const L = state.list;
@@ -503,7 +512,7 @@ function ongoing(max = 3, always = false) { // My List: bigger things with later
   const sugg = want ? ranked(ITEMS.filter((it) => eligible(it) && fit(it) > 0 && !L[it.id] && !state.swapped[it.id] && farDate(it))).slice(0, want).map((it) => ({ id: it.id, it, e: null })) : [];
   return { mine, sugg };
 }
-const weekComplete = () => { const M = moves(); return M.done.length >= M.target && !M.open.length; };
+const weekComplete = () => { const M = moves(); return M.done.length > 0 && !M.open.length && !M.sugg.length; };
 
 // ---------- looks: tone, icons, small pieces ----------
 Object.assign(ICONS, {
@@ -677,21 +686,22 @@ function moveCard(m, i) {
 }
 const HILLS = '<svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--hill3)" d="M0 80C150 20 300 30 450 70S750 110 900 60s200-30 300 0v100H0z"/><path fill="var(--hill2)" d="M0 110C200 60 350 110 550 100S850 50 1000 90s150 20 200 5v65H0z"/><path fill="var(--ground)" d="M0 138C180 104 380 142 600 128s350-20 600 4v28H0z"/></svg>';
 function cover(o) { // the sunset header on every page; the sun's height is this week's progress
-  const M = moves(), p = M.total ? Math.min(1, M.done.length / M.total) : 0, full = M.done.length >= M.target && !M.open.length;
+  const M = moves(), p = M.total ? Math.min(1, M.done.length / M.total) : 0, full = M.done.length > 0 && !M.open.length && !M.sugg.length;
   return `<section class="cover${o.mini ? ' mini' : ''}"><div class="cover-in"><div class="cover-text">${o.eyebrow ? `<p class="eyebrow">${o.eyebrow}</p>` : ''}<h1>${o.h1}</h1>${o.lead || ''}${o.extra || ''}</div></div>
     <div class="sun${full ? ' full' : ''}" style="--p:${p.toFixed(3)}"></div>${HILLS}</section>`;
 }
 function vWeek() {
-  const M = moves(), now = new Date(), complete = M.done.length >= M.target && !M.open.length;
+  const M = moves(), now = new Date(), complete = M.done.length > 0 && !M.open.length && !M.sugg.length;
   const O = ongoing(), og = [...O.mine, ...O.sugg], st = streak();
   return cover({
     eyebrow: `${DOWL[now.getDay()]}, ${MONL[now.getMonth()]} ${now.getDate()} · WSU Pullman`,
     h1: complete ? 'Week complete.' : state.name ? `Hi ${esc(state.name)}. <span class="nw">Here's your week.</span>` : "Here's your week.",
-    lead: `<div class="cover-row">${madlib('Picked for a')}<div class="cover-stats"><span><b>${M.done.length} of ${M.total}</b> actions done</span><span><b>${st}</b>-week streak</span></div></div>`,
+    lead: `<div class="cover-row">${madlib('Picked for a')}<div class="cover-stats"><span>${M.total ? `<b>${M.done.length} of ${M.total}</b> actions done` : 'No actions this week yet'}</span><span><b>${st}</b>-week streak</span></div></div>`,
     extra: `${state.welcome ? `<div class="hello"><input id="wname" placeholder="Your first name" value="${esc(state.name)}" aria-label="Your first name" maxlength="40"><button data-act="savename">That's me</button></div>` : ''}`,
   }) + `<div class="wrap">
-    <section class="block"><div class="block-head"><h2>This week's actions</h2><small>${state.away ? 'You are away, so campus actions are paused' : `${M.target} a week · change it in You`}</small></div>
-      <div class="moves">${M.all.map(moveCard).join('') || '<p class="empty">No actions fit right now. Open You and turn on more kinds of things.</p>'}</div></section>
+    <section class="block"><div class="block-head"><h2>This week's actions</h2><small>${state.away ? 'You are away, so campus actions are paused' : 'Remove what you will not do, or add more'}</small></div>
+      ${M.all.length ? `<div class="moves">${M.all.map(moveCard).join('')}</div>` : '<p class="empty">Nothing on this week. Add an action to start.</p>'}
+      <div><button class="btn" data-act="another">${ico('plus')}Add another action</button></div></section>
     ${og.length ? `<section class="block"><div class="block-head"><h2>My List</h2><button class="textlink" data-act="go" data-v="list">Open my whole list</button></div>
       <p class="hint" style="margin-top:-6px">Bigger things with later dates. No rush this week.</p><div class="dls ogs">${og.map(ogRow).join('')}</div></section>` : ''}
     ${campus()}
@@ -703,7 +713,7 @@ function vList() {
   const O = ongoing(6, true), open = O.mine.filter((x) => !x.e.done), done = O.mine.filter((x) => x.e.done), M = moves();
   return `${cover({ mini: true, h1: 'My List', lead: '<div class="madlib">Everything on your plan: this week, then the bigger things.</div>' })}<div class="wrap">
     <section class="block"><div class="block-head"><h2>This week</h2><small>${M.done.length} of ${M.total} done</small></div>
-      ${M.all.length ? `<div class="dls ogs">${M.all.map((x) => ogRow(x, true)).join('')}</div>` : '<p class="empty">No actions fit right now. Open You and turn on more kinds of things.</p>'}</section>
+      ${M.all.length ? `<div class="dls ogs">${M.all.map((x) => ogRow(x, true)).join('')}</div>` : '<p class="empty">Nothing on this week. Add an action on This week.</p>'}</section>
     <section class="block"><div class="block-head"><h2>Bigger things</h2><small>${open.length} ${open.length === 1 ? 'thing' : 'things'}, soonest first</small></div>
       ${open.length ? `<div class="dls ogs">${open.map(ogRow).join('')}</div>` : '<p class="empty">Nothing saved yet. Add one from below, or tap Add on any card with a later date.</p>'}</section>
     ${O.sugg.length ? `<section class="block"><div class="block-head"><h2>Worth adding</h2><small>Picked for a ${YEARS[state.year].toLowerCase()} in ${esc(state.major)}</small></div><div class="dls ogs">${O.sugg.map(ogRow).join('')}</div></section>` : ''}
@@ -839,7 +849,7 @@ function vYou() {
       <div class="lab">Year${dd('year', state.year, [[null, [1, 2, 3, 4].map((y) => [y, `${YEARS[y]} · class of ${gradYear(y)}`])]], 'box', 'Year')}</div></div>
       <div class="lab">Major${dd('major', state.major, MAJOR_GROUPS, 'box', 'Major')}</div></section>
     <section class="panel"><h2>What goes in your week</h2>
-      <div class="lab">Actions each week${pick('commit', [['light', '2 · light'], ['steady', '3 · steady'], ['allin', '5 · all in']])}</div>
+      <div class="lab">Actions each week<span class="hint">Every week starts with ${START_PICKS} picked actions. Remove the ones you will not do, or add more, on This week.</span></div>
       <div class="lab">I want more of<div class="pills">${Object.keys(TYPES).map((k) => tog('interests', k, TYPES[k][0])).join('')}</div></div>
       <div class="lab">Where to look${pick('scope', [['wsu', 'WSU only'], ['both', 'WSU and beyond']])}</div>
       <div class="lab">Things that cost money${pick('paid', [['false', 'Hide them'], ['true', 'Show them']])}</div>
@@ -1056,7 +1066,7 @@ document.addEventListener('click', (ev) => {
   switch (act) {
     case 'open': ui.open = id; sheet(); break;
     case 'close': ui.open = null; sheet(); break;
-    case 'add': { // "Add to my week" says where it goes. A plain Add puts an event by its date and everything else (clubs, internships, programs) on My List.
+    case 'add': { // "Add to this week" in the details panel says where it goes. A plain Add puts an event by its date and everything else (clubs, internships, programs) on My List.
       const byDate = (BYID[id] || {}).type === 'event';
       const where = addToList(id, b.dataset.b ? b.dataset.b === 'later' : byDate ? undefined : true);
       commit(); toast(where === 'later' ? (byDate ? 'Saved to My List. It has a later date.' : 'Saved to My List') : 'Added to this week', id); break; }
@@ -1071,18 +1081,30 @@ document.addEventListener('click', (ev) => {
       if (state.list[id] && state.list[id].done) { if (!was && weekComplete()) { confetti(); toast('Week complete. The sun is up.'); } else toast('Done. Nice work.'); }
       break;
     }
-    case 'drop': { // take an action off this week. It stays out of this week's picks, and another one fills the gap.
-      ui.dropped = { id, e: state.list[id] || null };
-      delete state.list[id]; state.swapped[id] = Date.now(); commit(); toast('Removed from this week', id, 'undrop'); break; }
+    case 'drop': { // take an action off this week. Nothing replaces it: the week just gets shorter
+      const i = (state.picks || []).indexOf(id);
+      ui.dropped = { id, e: state.list[id] || null, i };
+      delete state.list[id]; state.swapped[id] = Date.now();
+      if (i >= 0) state.picks.splice(i, 1);
+      commit(); toast('Removed from this week', id, 'undrop'); break; }
     case 'undrop': { const d = ui.dropped;
-      if (d && d.id === id) { delete state.swapped[id]; if (d.e) state.list[id] = d.e; ui.dropped = null; commit(); toast('Back on this week'); }
+      if (d && d.id === id) {
+        delete state.swapped[id];
+        if (d.e) state.list[id] = d.e; else if (d.i >= 0 && state.picks) state.picks.splice(Math.min(d.i, state.picks.length), 0, id);
+        ui.dropped = null; commit(); toast('Back on this week');
+      }
+      break; }
+    case 'another': { // one more picked action for this week
+      const have = new Set(state.picks || []), next = picks(40).find((it) => !have.has(it.id));
+      if (next) { state.picks = [...(state.picks || []), next.id]; commit(); }
+      else toast('Nothing else fits right now. Add your own from Clubs or Internships.');
       break; }
     case 'never': state.dismissed[id] = 1; state.skips.push({ id, t: Date.now(), type: it && it.type, reason: 'Not interested' }); ui.open = null; toast('Got it. You will see less like this.'); commit(); break;
     case 'apple': { const o = it && calOcc(it, b.dataset.o); if (o) saveIcs(fileName(it.title), ics([[it, o]])); break; }
     case 'applesum': { const o = reminderOcc(SUM_IT); if (o) saveIcs('Sundae weekly reminder.ics', ics([[SUM_IT, { ...o, label: 'Plan my week' }, 'FREQ=WEEKLY;BYDAY=' + BYDAY[Number(state.sumDay)]]])); break; }
     case 'copyask': { const t = $('#asktext').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('no clipboard'))).then(() => toast('Message copied')).catch(() => toast('Select the message and copy it')); break; }
     case 'go': location.hash = v; break;
-    case 'pick': state[k] = k === 'year' || k === 'sumDay' ? Number(v) : v; commit(); break;
+    case 'pick': state[k] = k === 'year' || k === 'sumDay' ? Number(v) : v; if (REPLAN.includes(k)) state.picks = null; commit(); break;
     case 'hday': ui.hDay = v; ui.hTab = 'you'; ui.hMore = true; ui.scrollTo = 'campus'; if (ui.view === 'week') route(); else location.hash = 'week'; break;
     case 'calmonth': { const now = new Date(), mo = ui.calMonth || new Date(now.getFullYear(), now.getMonth(), 1); ui.calMonth = new Date(mo.getFullYear(), mo.getMonth() + Number(v), 1); ui.calSel = ''; paint(); break; }
     case 'exportall': { const E = Object.keys(state.list).filter((x) => !state.list[x].done).map((x) => BYID[x]).filter(Boolean).map((x) => [x, calOcc(x, 'r')]).filter((x) => x[1]); if (E.length) saveIcs('Sundae my plan.ics', ics(E)); break; }
@@ -1093,8 +1115,8 @@ document.addEventListener('click', (ev) => {
     case 'set': ui[k] = v; ui.lim = { ...LIMITS }; if (k === 'hDay' || k === 'hTab') ui.hMore = false; paint(); break;
     case 'toggle': ui[k] = !ui[k]; ui.lim = { ...LIMITS }; paint(); break;
     case 'more': ui.lim[k] += LIMITS[k]; refreshResults(); break;
-    case 'pset': state[k] = v === 'true' ? true : v === 'false' ? false : v; commit(); break;
-    case 'ptoggle': { const val = k === 'busy' ? Number(v) : v; state[k] = state[k].includes(val) ? state[k].filter((x) => x !== val) : [...state[k], val]; commit(); break; }
+    case 'pset': state[k] = v === 'true' ? true : v === 'false' ? false : v; if (REPLAN.includes(k)) state.picks = null; commit(); break;
+    case 'ptoggle': { const val = k === 'busy' ? Number(v) : v; state[k] = state[k].includes(val) ? state[k].filter((x) => x !== val) : [...state[k], val]; if (REPLAN.includes(k)) state.picks = null; commit(); break; }
     case 'savename': state.name = ($('#wname').value || '').trim().slice(0, 40); state.welcome = false; commit(); break;
     case 'resetask': ui.confirmReset = true; paint(); break;
     case 'resetcancel': ui.confirmReset = false; paint(); break;
@@ -1106,7 +1128,7 @@ document.addEventListener('change', (ev) => {
   const t = ev.target;
   if (t.id === 'major') { state.major = t.value; commit(); return; }
   if (t.id === 'year') { state.year = Number(t.value); commit(); return; }
-  if (t.dataset.ch) { const k = t.dataset.ch; state[k] = k === 'year' || k === 'sumDay' ? Number(t.value) : k === 'name' ? t.value.trim().slice(0, 40) : t.value; if (k === 'name') state.welcome = false; commit(); }
+  if (t.dataset.ch) { const k = t.dataset.ch; state[k] = k === 'year' || k === 'sumDay' ? Number(t.value) : k === 'name' ? t.value.trim().slice(0, 40) : t.value; if (k === 'name') state.welcome = false; if (REPLAN.includes(k)) state.picks = null; commit(); }
 });
 document.addEventListener('input', (ev) => {
   const t = ev.target;
