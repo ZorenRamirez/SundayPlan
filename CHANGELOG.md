@@ -13,6 +13,8 @@ Found on a pass through every page after the two fixes below.
 - **Calendar on a phone.** A day cell is about 46 pixels wide there, so "9 on campus" ran past its edge and the chips for your plan were cut to "5…". On a phone a cell now shows dots in the legend's colors and "9 events". The laptop calendar is unchanged
 - **You page.** "On your plan" counted saved things only, so it said 0 beside a week of three picked actions. It now counts this week's picks too, the same as My List and the calendar
 - **Small wording.** "1 days ago" is now "yesterday". An event that began yesterday says "Started yesterday" instead of "Happening 1 days ago". A description that only repeats the title is left out (17 WSU Involve events)
+- **Clubs search.** The box says "Search 417 clubs by name or interest", but a typed search only looked through clubs that fit the student's major. A Finance student who typed "Pre-Law Society" or "Cyber Security Group" got "No clubs match". A typed search now looks through every undergraduate club. Browsing without a search still shows what fits
+- A posting's details now end with "Check the posting itself before you apply" instead of "Confirm details with the organizer before you go"
 - Checked: both browser checks passed, and each fix was checked in a phone-sized browser against a local copy of the public build with the day's data. All 192 club calendar files still matched what the app makes in the page. Not checked on a real phone
 
 ## 2026-12-08 · Old meeting dates, and Apple Calendar for clubs

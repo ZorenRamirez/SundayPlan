@@ -828,7 +828,9 @@ function clubResults() {
   if (ui.clubDay !== '') L = L.filter((it) => (it.days || []).includes(Number(ui.clubDay)) && !meetOver(it));
   if (ui.clubCat === 'greek' || ui.clubCat === 'sport') L = L.filter((it) => it.kind === ui.clubCat);
   else if (ui.clubCat) L = L.filter((it) => (it.cats || []).includes(ui.clubCat));
-  if (!ui.clubAll) L = L.filter((it) => eligible(it) && fit(it) > 0 && (it.kind !== 'greek' || ui.clubCat === 'greek'));
+  // A typed search looks through every undergraduate club, the same as Search does: someone who types a club's name
+  // should find it even when it is not tied to their major. Browsing without a search still shows what fits.
+  if (!ui.clubAll) L = q ? L.filter((it) => !it.grad) : L.filter((it) => eligible(it) && fit(it) > 0 && (it.kind !== 'greek' || ui.clubCat === 'greek'));
   L = ui.clubAll ? L.sort((a, b) => a.title.localeCompare(b.title)) : ranked(L);
   if (!L.length) return '<p class="empty">No clubs match. Try another day or clear the search.</p>';
   const mine = L.filter((it) => fit(it) >= 2);
@@ -953,7 +955,7 @@ function sheet() {
       ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${ico('ext')}${it.sub === 'posting' ? 'Open posting' : esc(it.cta || (it.type === 'event' ? 'Event page' : it.type === 'club' ? 'Club page on Involve' : 'Open page'))}</a>` : ''}${igLink(it, 'btn')}</div>
     ${it.gone ? '' : `<div><b>Add to your calendar</b>${O.slice(0, 4).map((o, i) => calRow(o, i, o.weekly ? 'Weekly meeting' : o.label, `${fmtDay(o.s)}${o.allDay ? '' : ', ' + fmtTime(o.s)}${o.weekly ? ', repeats weekly' : ''}`)).join('') || (rem ? calRow(rem, 'r', 'No fixed date', `Reminder on ${DOWL[rem.s.getDay()]} at ${fmtTime(rem.s)}, your planning time`) : '')}</div>`}
     ${!it.gone && (it.ask || (it.type === 'club' && !meets(it))) ? `<div class="askbox"><b>Ask the organizer</b><span id="asktext">${esc(askText(it))}</span><div><button class="btn" data-act="copyask">Copy message</button></div></div>` : ''}
-    <p class="sheet-foot">${it.src === 'curated' ? `Hand-checked ${builtLabel(it.checked)}.` : it.src === 'involve' ? `From WSU Involve, updated ${builtLabel(META.inv && META.inv.builtAt)}.` : it.src === 'employer' ? `From the employer's career page, updated ${builtLabel(META.jobs && META.jobs.builtAt)}.` : ''} Confirm details with the organizer before you go.${it.gone || e ? '' : ` <button class="textlink" data-act="never" data-id="${id}">Don't suggest this again</button>`}</p></div>`;
+    <p class="sheet-foot">${it.src === 'curated' ? `Hand-checked ${builtLabel(it.checked)}.` : it.src === 'involve' ? `From WSU Involve, updated ${builtLabel(META.inv && META.inv.builtAt)}.` : it.src === 'employer' ? `From the employer's career page, updated ${builtLabel(META.jobs && META.jobs.builtAt)}.` : ''} ${it.sub === 'posting' ? 'Check the posting itself before you apply.' : 'Confirm details with the organizer before you go.'}${it.gone || e ? '' : ` <button class="textlink" data-act="never" data-id="${id}">Don't suggest this again</button>`}</p></div>`;
   wrap.hidden = false; $('#scrim').hidden = false;
 }
 
