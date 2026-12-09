@@ -2,6 +2,16 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-08 · Old meeting dates, and Apple Calendar for clubs
+
+- **Old meeting dates.** A club's meeting text comes straight from its WSU Involve page, and a few still name one date from an earlier term. The Actuarial Science Club's next step said "Go to a meeting: Thursday March 12th, 5:00 PM", nine months after that date. When the text names a calendar date and that date is over, the next step now says so and points to the ready-to-copy question for the organizer. The card says "Posted meeting has passed", the details say "Last posted", and the club no longer counts as having a meeting time
+- Today that is 3 of the 315 clubs with meeting text: Actuarial Science Club, Anthropology Graduate Organization, and Gerontology & Healthy Aging Club
+- How the year is settled: from the text when it has one, otherwise from the weekday (March 12 is a Thursday in 2026, not in 2025 or 2027). With neither, nothing is assumed. A schedule such as "Every other Tuesday starting September 1st" is left alone
+- **Apple Calendar for clubs.** On the public link a club with a weekly meeting time now has a ready-made calendar file, so on an iPhone its Apple button opens Add to Calendar directly, the same as an event. From today's data the publish step builds 192 club files next to the 172 event files. Six hand-checked clubs, FIRE Club among them, get theirs under their own listing. Inside Claude, and for a deadline or a reminder, the file is still made in the page
+- Checked: both browser checks passed. In a phone-sized browser against a local copy of the public build, all 192 club files matched what the app makes in the page, all 364 files were read back with a calendar parser, and the three clubs showed the new wording. Zoren tried the Apple button on the live link on his iPhone and it opened Add to Calendar. Not checked: a club's Apple button on a real iPhone
+- `tests/run.py` opened the first calendar day with any campus event and expected a "See all that day" link, which shows only on a day with more than four. It failed today before these changes, so it now opens the first day with more than four
+- Not fixed: about 23 clubs whose meeting text is "TBD", "TBA" or "Varies" still get the next step "Go to a meeting: TBD"
+
 ## 2026-12-07 · A week that starts at three and is yours to change
 
 - Every week opens with three picked actions. The fixed choice of 2, 3 or 5 a week is gone from the You page

@@ -124,8 +124,9 @@ function initCapabilities() {
 
 // ---------- catalog ----------
 let ITEMS = [], BYID = {}, META = {}, loaded = false;
-// Ids of campus events that have a ready-made calendar file on this host. The public site builds one per event
-// when it publishes (tools/make_ics.py). Here and inside Claude the list is empty, and the file is made in the page.
+// Ids of campus events, and of clubs with a weekly meeting time, that have a ready-made calendar file on this host.
+// The public site builds them when it publishes (tools/make_ics.py). Here and inside Claude the list is empty, and
+// the file is made in the page.
 let ICS_FILES = new Set();
 async function loadData() {
   const get = async (f) => { try { const r = await fetch(f); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { return null; } };
@@ -143,7 +144,7 @@ async function loadData() {
       if (match.type === 'club') it.url = match.url; // the club's own WSU Involve page, where you can join or message it
       hide.add(match.id);
     }
-    if (!it.step && !it.meet && ['club', 'service', 'competition', 'leadership'].includes(it.type)) it.ask = true;
+    if (!it.step && !meets(it) && ['club', 'service', 'competition', 'leadership'].includes(it.type)) it.ask = true;
     return it;
   });
   ITEMS = [...curated, ...invRows.filter((r) => !hide.has(r.id)), ...(jobs ? jobs.slice(1) : [])];
@@ -292,7 +293,7 @@ function occs(it) { // upcoming dated occurrences
     const s = P(d.date + (d.start ? 'T' + d.start : ''));
     if (s >= t0) out.push({ s, e: d.start && d.end ? P(d.date + 'T' + d.end) : null, allDay: !d.start, label: d.label, loc: d.loc, key: d.key, until: !d.start && d.end ? d.end : null });
   }
-  if (!out.length && it.days && it.time) {
+  if (!out.length && it.days && it.time && !meetOver(it)) {
     const [h, mi] = it.time.split(':').map(Number);
     for (let i = 0; i < 8; i++) {
       const d = addDays(t0, i);
@@ -322,7 +323,7 @@ function score(it) {
     if (it.type === 'event') { s += d <= 7 ? 6 : d <= 30 ? 2 : 0; if (state.busy.includes(o.s.getDay())) s -= 4; }
     else if (it.dates) s += d <= 60 ? 4 : d <= 120 ? 2 : 0;
   }
-  if (it.type === 'club') { s += Math.min(5, Math.log2((it.members || 0) + 1)); if (it.meet) s += 2; }
+  if (it.type === 'club') { s += Math.min(5, Math.log2((it.members || 0) + 1)); if (meets(it)) s += 2; }
   if (it.type === 'event') { if (it.career) s += 5; if (it.perks) s += 3; if (it.res) s -= 5; if (/study table|tabling|office hours|promotional/i.test(it.title)) s -= 6; }
   if (it.sub === 'posting') { if (!it.yrs && state.year <= 2) s -= 8; if (state.year === 3) s += 10; if (it.posted && (now - P(it.posted)) / 864e5 <= 14) s += 2; if (it.wa) s += 1; }
   memoScore.set(it.id, s);
@@ -375,10 +376,46 @@ function reasons(it) {
   if (r.length < 2 && state.interests.includes(it.type)) r.push('You asked for ' + TYPES[it.type][0].toLowerCase());
   return r.slice(0, 3);
 }
+// A club's meeting text is whatever the club typed on WSU Involve, and a few still name one date from an earlier term
+// ("Thursday March 12th, 5:00 PM"). meetOver() returns the last date the text names when that date is over, so the app
+// can stop sending people to it. A year in the text settles which year. Otherwise the weekday does: March 12 is a
+// Thursday in 2026, not in 2025 or 2027. With neither, or when the text describes a schedule ("Every other Tuesday
+// starting September 1st", "Thursdays at 5"), nothing is assumed and the text is shown as it is.
+const MEET_MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MEET_DOW = ['sun(day)?', 'mon(day)?', 'tue(s|sday)?', 'wed(nesday)?', 'thu(r|rs|rsday)?', 'fri(day)?', 'sat(urday)?'].map((d) => new RegExp('\\b' + d + '\\b'));
+const MEET_DATE = /\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s*(\d{1,2})(?:st|nd|rd|th)?\b(?!\s*(?::|am\b|pm\b|a\.m|p\.m))/g;
+const MEET_SCHEDULE = /\b(every|each|weekly|bi-?weekly|monthly|starting|starts|begins?|beginning|until|through|thru)\b|\b(sun|mon|tues|wednes|thurs|fri|satur)days\b/;
+const memoMeet = new Map();
+function meetOver(it) {
+  const txt = it && it.meet;
+  if (!txt) return null;
+  const now = new Date(), key = txt + '|' + now.toDateString();
+  if (memoMeet.has(key)) return memoMeet.get(key);
+  const low = txt.toLowerCase();
+  let over = null;
+  if (!MEET_SCHEDULE.test(low)) {
+    const yr = (low.match(/\b(20\d{2})\b/) || [])[1];
+    const dows = MEET_DOW.map((rx, i) => (rx.test(low) ? i : -1)).filter((i) => i >= 0);
+    const dates = [...low.matchAll(MEET_DATE)].map((m) => {
+      const mo = MEET_MON.indexOf(m[1].slice(0, 3)), dd = Number(m[2]);
+      const mk = (y) => { const d = new Date(y, mo, dd); return d.getMonth() === mo ? d : null; }; // February 30 is not a date
+      if (yr) return mk(Number(yr));
+      if (!dows.length) return null;
+      const y0 = now.getFullYear();
+      return [y0 - 1, y0, y0 + 1].map(mk).filter((d) => d && dows.includes(d.getDay())).sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0] || null;
+    });
+    if (dates.length && dates.every(Boolean)) { const last = new Date(Math.max(...dates)); if (last < dayStart(now)) over = last; }
+  }
+  memoMeet.set(key, over);
+  return over;
+}
+// The meeting text, unless it names a date that is over.
+function meets(it) { return it.meet && !meetOver(it) ? it.meet : ''; }
 function step(it) {
   if (it.step) return it.step;
   if (it.type === 'event') return `Put it on your calendar and go${it.loc ? ': ' + it.loc : ''}.`;
   if (it.sub === 'posting') return 'Open the posting, check who it is open to, and note when it closes.';
+  if (it.meet && meetOver(it)) return `WSU Involve still shows a meeting date that has passed: ${it.meet}. Open this card and copy the question for the organizer.`;
   if (it.meet) return `Go to a meeting: ${it.meet}${it.where ? ', ' + it.where : ''}. Check the club page first in case it moved.`;
   if (it.type === 'club' || it.ask) return 'The meeting time is not posted. Open this card and copy the question for the organizer.';
   return 'Open the page and take the first step.';
@@ -386,7 +423,7 @@ function step(it) {
 function mins(it) {
   if (it.min) return it.min;
   if (it.type === 'event' && it.start && it.end) return Math.max(30, Math.min(120, Math.round((P(it.end) - P(it.start)) / 6e4)));
-  if (it.type === 'club' || it.type === 'service') return it.meet ? 60 : 10;
+  if (it.type === 'club' || it.type === 'service') return meets(it) ? 60 : 10;
   return 30;
 }
 // The small line under "Next step". An event already shows its date and time, so a guessed length is left out there.
@@ -574,7 +611,7 @@ function whenLine(it) {
   const o = occs(it)[0];
   if (it.type === 'event' && o) return `${daysTo(o.s) === 0 ? 'Today' : fmtDay(o.s)}, ${fmtTime(o.s)}${it.loc ? ' · ' + it.loc : ''}`;
   if (it.dates && o) return `${o.label}: ${MON[o.s.getMonth()]} ${o.s.getDate()} (${rel(o.s)})`;
-  if (it.meet) return it.meet + (it.where ? ' · ' + it.where : '');
+  if (it.meet) return meetOver(it) ? `Posted meeting has passed: ${it.meet}` : it.meet + (it.where ? ' · ' + it.where : '');
   return '';
 }
 // A link to the club's Instagram, shown only when the club's own WSU Involve page lists one.
@@ -588,8 +625,10 @@ const addBtn = (it) => { // Add, or once it is on the plan, a small menu with Ma
     <button data-act="${e.later ? 'remove' : 'drop'}" data-id="${id}">Remove from ${where}</button></div></details>`;
 };
 // The Apple Calendar control. Where a ready-made file exists it is a plain link, which iPhone Safari opens straight
-// into Add to Calendar. Otherwise it is a button that makes the file in the page.
-const appleCtl = (it, i, label, cls) => (it.type === 'event' && ICS_FILES.has(it.id)
+// into Add to Calendar. Otherwise it is a button that makes the file in the page. A ready-made file holds one entry:
+// an event's own time, or a club's weekly meeting. A dated deadline or a reminder is still made in the page.
+const hasIcs = (it, i) => { if (!ICS_FILES.has(it.id)) return false; if (it.type === 'event') return true; const o = calOcc(it, i); return !!(o && o.weekly); };
+const appleCtl = (it, i, label, cls) => (hasIcs(it, i)
   ? `<a${cls ? ` class="${cls}"` : ''} href="ics/${esc(it.id)}.ics">${label}</a>`
   : `<button${cls ? ` class="${cls}"` : ''} data-act="apple" data-id="${esc(it.id)}" data-o="${i}">${label}</button>`);
 function calMenu(it, i = 'r') {
@@ -731,7 +770,7 @@ function monthData(mo) {
     if (!it) continue;
     if (it.type === 'event' && it.start) { const d = P(it.start); if (inMonth(d)) put(ymd(d)).mine.push({ it, t: fmtTime(d), done: e.done }); }
     else if (it.dates && it.dates.length) it.dates.forEach((x) => { if (inMonth(P(x.date))) put(x.date).mine.push({ it, t: x.start ? fmtTime(P(x.date + 'T' + x.start)) : '', label: x.label, done: e.done }); });
-    else if (it.days && it.time && !e.done) for (let dd = 1; dd <= last; dd++) { const d = new Date(y, m, dd); if (d >= t0 && it.days.includes(d.getDay())) put(ymd(d)).mine.push({ it, t: fmtTime(P(ymd(d) + 'T' + it.time)), label: 'Weekly meeting' }); }
+    else if (it.days && it.time && !e.done && !meetOver(it)) for (let dd = 1; dd <= last; dd++) { const d = new Date(y, m, dd); if (d >= t0 && it.days.includes(d.getDay())) put(ymd(d)).mine.push({ it, t: fmtTime(P(ymd(d) + 'T' + it.time)), label: 'Weekly meeting' }); }
   }
   for (const [it, o, i] of keyDates()) if (!state.list[it.id] && inMonth(o.s)) put(ymd(o.s)).dates.push({ it, o, i });
   for (const it of ITEMS) if (it.type === 'event' && occs(it).length && forYouDate(it) && !it.support) { const d = P(it.start); if (inMonth(d)) put(ymd(d)).n++; }
@@ -769,7 +808,7 @@ function vCalendar() {
 function clubResults() {
   const q = ui.clubQ.trim().toLowerCase(), filtered = q || ui.clubDay !== '' || ui.clubCat;
   let L = ITEMS.filter((it) => it.type === 'club' && matches(it, q));
-  if (ui.clubDay !== '') L = L.filter((it) => (it.days || []).includes(Number(ui.clubDay)));
+  if (ui.clubDay !== '') L = L.filter((it) => (it.days || []).includes(Number(ui.clubDay)) && !meetOver(it));
   if (ui.clubCat === 'greek' || ui.clubCat === 'sport') L = L.filter((it) => it.kind === ui.clubCat);
   else if (ui.clubCat) L = L.filter((it) => (it.cats || []).includes(ui.clubCat));
   if (!ui.clubAll) L = L.filter((it) => eligible(it) && fit(it) > 0 && (it.kind !== 'greek' || ui.clubCat === 'greek'));
@@ -878,7 +917,7 @@ function sheet() {
   const facts = [];
   if (it.type === 'event' && O[0]) facts.push(['When', `${fmtDay(O[0].s)}, ${fmtTime(O[0].s)}${O[0].e ? ' to ' + fmtTime(O[0].e) : ''} (${rel(O[0].s)})${O[0].thru ? `. WSU Involve lists it through ${fmtDay(O[0].thru)}, so check the listing.` : ''}`]);
   if (it.loc) facts.push([it.sub === 'posting' ? 'Location' : 'Where', it.loc]);
-  if (it.meet) facts.push(['Meets', it.meet + (it.where ? ' · ' + it.where : '')]);
+  if (it.meet) facts.push(meetOver(it) ? ['Last posted', it.meet + (it.where ? ' · ' + it.where : '') + '. That date has passed.'] : ['Meets', it.meet + (it.where ? ' · ' + it.where : '')]);
   if (it.members) facts.push(['Members', it.members + ' on WSU Involve']);
   if (it.ig) facts.push(['Instagram', '@' + it.ig + '. Check it for last-minute changes.']);
   if (it.who) facts.push(['Who', it.who]);
@@ -895,7 +934,7 @@ function sheet() {
       : `<button class="btn dark" data-act="add" data-b="week" data-id="${id}">${ico('plus')}Add to this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Save to My List</button>`}`}
       ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">${ico('ext')}${it.sub === 'posting' ? 'Open posting' : esc(it.cta || (it.type === 'event' ? 'Event page' : it.type === 'club' ? 'Club page on Involve' : 'Open page'))}</a>` : ''}${igLink(it, 'btn')}</div>
     ${it.gone ? '' : `<div><b>Add to your calendar</b>${O.slice(0, 4).map((o, i) => calRow(o, i, o.weekly ? 'Weekly meeting' : o.label, `${fmtDay(o.s)}${o.allDay ? '' : ', ' + fmtTime(o.s)}${o.weekly ? ', repeats weekly' : ''}`)).join('') || (rem ? calRow(rem, 'r', 'No fixed date', `Reminder on ${DOWL[rem.s.getDay()]} at ${fmtTime(rem.s)}, your planning time`) : '')}</div>`}
-    ${!it.gone && (it.ask || (it.type === 'club' && !it.meet)) ? `<div class="askbox"><b>Ask the organizer</b><span id="asktext">${esc(askText(it))}</span><div><button class="btn" data-act="copyask">Copy message</button></div></div>` : ''}
+    ${!it.gone && (it.ask || (it.type === 'club' && !meets(it))) ? `<div class="askbox"><b>Ask the organizer</b><span id="asktext">${esc(askText(it))}</span><div><button class="btn" data-act="copyask">Copy message</button></div></div>` : ''}
     <p class="sheet-foot">${it.src === 'curated' ? `Hand-checked ${builtLabel(it.checked)}.` : it.src === 'involve' ? `From WSU Involve, updated ${builtLabel(META.inv && META.inv.builtAt)}.` : it.src === 'employer' ? `From the employer's career page, updated ${builtLabel(META.jobs && META.jobs.builtAt)}.` : ''} Confirm details with the organizer before you go.${it.gone || e ? '' : ` <button class="textlink" data-act="never" data-id="${id}">Don't suggest this again</button>`}</p></div>`;
   wrap.hidden = false; $('#scrim').hidden = false;
 }

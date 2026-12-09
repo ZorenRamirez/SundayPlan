@@ -1,4 +1,4 @@
-import asyncio, json
+import asyncio, json, re
 from playwright.async_api import async_playwright
 URL='http://127.0.0.1:8765/index.html'
 STUB = """
@@ -47,7 +47,9 @@ async def main():
         out['cal_days']=await pg.locator('.cal-day').count(); out['cal_mine_chips']=await pg.locator('.cchip.mine').count()
         await pg.click('.cal-day:has-text("9") >> nth=0'); out['cal_panel']=await pg.inner_text('.calwrap .panel h2')
         await pg.screenshot(path='tests/shots/3-calendar.png')
-        await pg.click('.cal-day:has-text("on campus") >> nth=0'); await pg.click('[data-act="hday"]'); await pg.wait_for_selector('#campus'); out['hday_jump']=[await pg.evaluate('location.hash'), await pg.locator('#campus .ev').count(), await pg.inner_text('#campus .daypill[aria-pressed="true"] b')]
+        # "See all that day" shows only on a day with more than four campus events, so open the first day that has that many.
+        cd=pg.locator('.cal-day:has-text("on campus")'); busy=[i for i in range(await cd.count()) if int(re.search(r'(\d+) on campus', await cd.nth(i).inner_text()).group(1))>4]
+        await cd.nth(busy[0]).click(); await pg.click('[data-act="hday"]'); await pg.wait_for_selector('#campus'); out['hday_jump']=[await pg.evaluate('location.hash'), await pg.locator('#campus .ev').count(), await pg.inner_text('#campus .daypill[aria-pressed="true"] b')]
         await pg.goto(URL+'#calendar'); await pg.wait_for_selector('.cal-grid')
         await pg.click('[data-act="calmonth"][data-v="1"]'); out['cal_next']=await pg.inner_text('.cal-head h2'); out['cal_date_chips_next']=await pg.locator('.cchip.date').count()
         # ask
