@@ -13,7 +13,7 @@ Rules for any AI agent, or person, changing this repository.
 - **Test before committing.** Serve `app/` on port 8765, then run `python3 tests/run.py` and `python3 tests/mobile.py`. Both must end with `"errors": []`.
 - **Say what was not tested.** Keep the "What is tested and what is not" table in the README honest.
 - **No secrets.** Never commit API keys, tokens or passwords. The app has none today.
-- **Data.** `app/data/curated.json` is edited by hand. `involve.json` and `jobs.json` are built by `tools/refresh.py`. Do not edit those two by hand. `app/ics/` holds only an empty `index.json`. The publish step fills it with one calendar file per event (`tools/make_ics.py`, which mirrors `ics()` in `app/app.js`, so change both together). Do not add calendar files by hand.
+- **Data.** `app/data/curated.json` is edited by hand. `involve.json` and `jobs.json` are built by `tools/refresh.py`. Do not edit those two by hand. `app/ics/` holds only an empty `index.json`. The publish step fills it with one calendar file per event and one per club with a weekly meeting time (`tools/make_ics.py`, which mirrors `ics()` and `place()` in `app/app.js`, so change both together). Do not add calendar files by hand.
 - **Recommendations.** Outside Carson and computing, a major is matched by its own words in `MAJOR_WORDS` in `app/app.js`, never by its college. Do not label something "Fits" a major unless it matches. A hand-picked link must open the program's own page or application, not a general article.
 - **Wording in the app.** Say "actions", not "moves". Times are PST.
 - **Leave `archive/` alone.** It is the November pilot, kept for the record.

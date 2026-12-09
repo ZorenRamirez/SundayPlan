@@ -62,7 +62,7 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 const fmtTime = (d) => { let h = d.getHours(); const mi = d.getMinutes(); const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return mi ? `${h}:${pad(mi)} ${ap}` : `${h} ${ap}`; };
 const fmtDay = (d) => `${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
 const daysTo = (d) => Math.round((dayStart(d) - dayStart(new Date())) / 864e5);
-const rel = (d) => { const n = daysTo(d); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 0 ? `${-n} days ago` : `in ${n} days`; };
+const rel = (d) => { const n = daysTo(d); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n < 0 ? `${-n} days ago` : `in ${n} days`; };
 const weekStart = (d) => { const s = dayStart(d); return addDays(s, -s.getDay()); };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -299,7 +299,7 @@ function occs(it) { // upcoming dated occurrences
       const d = addDays(t0, i);
       if (!it.days.includes(d.getDay())) continue;
       const s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, mi);
-      if (s > now) { out.push({ s, e: new Date(+s + 36e5), label: it.title + ' meeting', loc: it.where, weekly: it.days }); break; }
+      if (s > now) { out.push({ s, e: new Date(+s + 36e5), label: it.title + ' meeting', loc: place(it), weekly: it.days }); break; }
     }
   }
   memoOcc.set(it.id, out);
@@ -370,7 +370,7 @@ function reasons(it) {
   if (f === 3) r.push('Fits ' + state.major);
   else if (f === 2) r.push(isCarson() ? 'For Carson College students' : 'Related to ' + state.major);
   if (it.yrs && it.yrs.includes(state.year)) r.push('Built for ' + YEARS[state.year].toLowerCase() + 's');
-  if (o && it.type === 'event' && daysTo(o.s) < 7) r.push('Happening ' + rel(o.s));
+  if (o && it.type === 'event' && daysTo(o.s) < 7) r.push((daysTo(o.s) < 0 ? 'Started ' : 'Happening ') + rel(o.s));
   if (o && it.dates) r.push(o.label + ' ' + rel(o.s));
   if (it.members > 20) r.push(it.members + ' members');
   if (r.length < 2 && state.interests.includes(it.type)) r.push('You asked for ' + TYPES[it.type][0].toLowerCase());
@@ -409,14 +409,29 @@ function meetOver(it) {
   memoMeet.set(key, over);
   return over;
 }
-// The meeting text, unless it names a date that is over.
-function meets(it) { return it.meet && !meetOver(it) ? it.meet : ''; }
+// Some clubs fill the meeting box on WSU Involve with a placeholder ("TBD", "Varies", "Coming soon"). Others give a
+// time or a note with no day ("5:30 PM", "Monthly", "Please see the Discord"). Neither is a meeting someone can go
+// to, so the app treats the first as not posted and says what the second is missing.
+const MEET_BLANK = /^(tbd|tba|t\.b\.d\.?|n\/?a|none|varies|vary|coming soon|rolling times)[\s.!]*$/;
+const MEET_DAY = /\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?\b|\b(sun|mon|tues?|weds?|thu|thur|thurs|fri|sat)\b|\bm\s*[-–]\s*f\b|\bmwf\b|\bt\s*\/\s*th\b|\b(m|tu|w|th|f|sa|su)\s*,\s*(m|tu|w|th|f|sa|su)\b|\bweekends?\b|\bweekdays?\b|\bdaily\b|\bevery ?day\b/;
+const blank = (s) => MEET_BLANK.test(String(s || '').trim().toLowerCase());
+const meetBlank = (it) => !!it.meet && blank(it.meet);
+function meetNoDay(it) {
+  if (!it.meet || blank(it.meet)) return false;
+  const low = it.meet.toLowerCase();
+  return !MEET_DAY.test(low) && low.search(MEET_DATE) < 0 && !/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/.test(low);
+}
+// The meeting text when it is something to go to: not a placeholder, not missing its day, not a date that is over.
+function meets(it) { return it.meet && !meetBlank(it) && !meetNoDay(it) && !meetOver(it) ? it.meet : ''; }
+// The meeting place, unless the club typed a placeholder there or repeated its meeting text. tools/make_ics.py does the same.
+function place(it) { const w = String(it.where || '').trim(); return w && !blank(w) && w.toLowerCase() !== String(it.meet || '').trim().toLowerCase() ? w : ''; }
 function step(it) {
   if (it.step) return it.step;
   if (it.type === 'event') return `Put it on your calendar and go${it.loc ? ': ' + it.loc : ''}.`;
   if (it.sub === 'posting') return 'Open the posting, check who it is open to, and note when it closes.';
   if (it.meet && meetOver(it)) return `WSU Involve still shows a meeting date that has passed: ${it.meet}. Open this card and copy the question for the organizer.`;
-  if (it.meet) return `Go to a meeting: ${it.meet}${it.where ? ', ' + it.where : ''}. Check the club page first in case it moved.`;
+  if (it.meet && meetNoDay(it)) return `WSU Involve lists "${it.meet}" for this club's meetings, with no day. Open this card and copy the question for the organizer.`;
+  if (meets(it)) return `Go to a meeting: ${it.meet}${place(it) ? ', ' + place(it) : ''}. Check the club page first in case it moved.`;
   if (it.type === 'club' || it.ask) return 'The meeting time is not posted. Open this card and copy the question for the organizer.';
   return 'Open the page and take the first step.';
 }
@@ -611,7 +626,7 @@ function whenLine(it) {
   const o = occs(it)[0];
   if (it.type === 'event' && o) return `${daysTo(o.s) === 0 ? 'Today' : fmtDay(o.s)}, ${fmtTime(o.s)}${it.loc ? ' · ' + it.loc : ''}`;
   if (it.dates && o) return `${o.label}: ${MON[o.s.getMonth()]} ${o.s.getDate()} (${rel(o.s)})`;
-  if (it.meet) return meetOver(it) ? `Posted meeting has passed: ${it.meet}` : it.meet + (it.where ? ' · ' + it.where : '');
+  if (it.meet && !meetBlank(it)) return meetOver(it) ? `Posted meeting has passed: ${it.meet}` : it.meet + (place(it) ? ' · ' + place(it) : '');
   return '';
 }
 // A link to the club's Instagram, shown only when the club's own WSU Involve page lists one.
@@ -637,6 +652,8 @@ function calMenu(it, i = 'r') {
 }
 const pills = (key, opts) => `<div class="pills" role="group">${opts.map(([v, l]) => `<button class="pill" data-act="set" data-k="${key}" data-v="${esc(v)}" aria-pressed="${String(ui[key] == null ? '' : ui[key]) === String(v)}">${esc(l)}</button>`).join('')}</div>`;
 const moreBtn = (k, shown, total) => (shown < total ? `<div class="more"><button class="btn" data-act="more" data-k="${k}">Show more (${total - shown} left)</button></div>` : '');
+// The listing's description, unless it only repeats the title (17 WSU Involve events did on December 8, 2026).
+const blurbOf = (it) => { const n = (s) => String(s || '').trim().toLowerCase().replace(/[.!]+$/, ''); return it.sum && n(it.sum) !== n(it.title) ? it.sum : ''; };
 const matches = (it, q) => !q || (it.title + ' ' + (it.org || '') + ' ' + (it.sum || '') + ' ' + (it.loc || '') + ' ' + (it.field || '')).toLowerCase().includes(q);
 const gradYear = (y) => { const n = new Date(); return (n.getMonth() >= 7 ? n.getFullYear() + 1 : n.getFullYear()) + (4 - y); };
 const builtLabel = (s) => { if (!s) return ''; const d = P(s), n = daysTo(d); return (n === 0 ? 'today' : n === -1 ? 'yesterday' : `${MON[d.getMonth()]} ${d.getDate()}`) + (s.includes('T') && n >= -1 ? ' at ' + fmtTime(d) : ''); };
@@ -652,7 +669,7 @@ const madlib = (lead) => `<div class="madlib">${lead} ${dd('year', state.year, [
 function oc(it) { // an opportunity card
   const [tone, icon] = look(it), w = whenLine(it);
   return `<article class="oc t-${tone}" data-open="${esc(it.id)}"><button class="oc-top" data-act="open" data-id="${esc(it.id)}"><span class="oc-kind">${kindLabel(it)}</span><strong>${esc(it.title)}</strong>${big(icon)}</button>
-    <div class="oc-body"><p class="oc-blurb">${esc(it.sum || it.org || '')}</p>${w ? `<p class="oc-meta">${ico(it.type === 'event' || it.dates ? 'cal' : 'clock')}<span>${esc(w)}</span></p>` : ''}
+    <div class="oc-body"><p class="oc-blurb">${esc(blurbOf(it) || it.org || '')}</p>${w ? `<p class="oc-meta">${ico(it.type === 'event' || it.dates ? 'cal' : 'clock')}<span>${esc(w)}</span></p>` : ''}
     <div class="badges">${badges(it)}</div><div class="oc-foot">${addBtn(it)}${calMenu(it)}${igLink(it, 'oc-ig')}${it.members ? `<span class="oc-n">${it.members} members</span>` : ''}</div></div></article>`;
 }
 function tile(it) { // an event row
@@ -742,7 +759,7 @@ function vWeek() {
       ${M.all.length ? `<div class="moves">${M.all.map(moveCard).join('')}</div>` : '<p class="empty">Nothing on this week. Add an action to start.</p>'}
       <div><button class="btn" data-act="another">${ico('plus')}Add another action</button></div></section>
     ${og.length ? `<section class="block"><div class="block-head"><h2>My List</h2><button class="textlink" data-act="go" data-v="list">Open my whole list</button></div>
-      <p class="hint" style="margin-top:-6px">Bigger things with later dates. No rush this week.</p><div class="dls ogs">${og.map(ogRow).join('')}</div></section>` : ''}
+      <p class="hint" style="margin-top:-6px">Bigger things with later dates. No rush this week.</p><div class="dls ogs">${og.map((x) => ogRow(x)).join('')}</div></section>` : ''}
     ${campus()}
   </div>`;
 }
@@ -754,9 +771,9 @@ function vList() {
     <section class="block"><div class="block-head"><h2>This week</h2><small>${M.done.length} of ${M.total} done</small></div>
       ${M.all.length ? `<div class="dls ogs">${M.all.map((x) => ogRow(x, true)).join('')}</div>` : '<p class="empty">Nothing on this week. Add an action on This week.</p>'}</section>
     <section class="block"><div class="block-head"><h2>Bigger things</h2><small>${open.length} ${open.length === 1 ? 'thing' : 'things'}, soonest first</small></div>
-      ${open.length ? `<div class="dls ogs">${open.map(ogRow).join('')}</div>` : '<p class="empty">Nothing saved yet. Add one from below, or tap Add on any card with a later date.</p>'}</section>
-    ${O.sugg.length ? `<section class="block"><div class="block-head"><h2>Worth adding</h2><small>Picked for a ${YEARS[state.year].toLowerCase()} in ${esc(state.major)}</small></div><div class="dls ogs">${O.sugg.map(ogRow).join('')}</div></section>` : ''}
-    ${done.length ? `<section class="block"><div class="block-head"><h2>Done</h2><small>Clears at the start of next week</small></div><div class="dls ogs">${done.map(ogRow).join('')}</div></section>` : ''}
+      ${open.length ? `<div class="dls ogs">${open.map((x) => ogRow(x)).join('')}</div>` : '<p class="empty">Nothing saved yet. Add one from below, or tap Add on any card with a later date.</p>'}</section>
+    ${O.sugg.length ? `<section class="block"><div class="block-head"><h2>Worth adding</h2><small>Picked for a ${YEARS[state.year].toLowerCase()} in ${esc(state.major)}</small></div><div class="dls ogs">${O.sugg.map((x) => ogRow(x)).join('')}</div></section>` : ''}
+    ${done.length ? `<section class="block"><div class="block-head"><h2>Done</h2><small>Clears at the start of next week</small></div><div class="dls ogs">${done.map((x) => ogRow(x)).join('')}</div></section>` : ''}
     <button class="textlink" data-act="go" data-v="week">Back to this week's ${M.total} actions</button></div>`;
 }
 
@@ -785,10 +802,10 @@ function vCalendar() {
   for (let d = 1; d <= n; d++) {
     const date = new Date(y, m, d), k = ymd(date), x = D[k] || blank;
     const chips = [...x.mine.map((c) => `<span class="cchip mine${c.done ? ' done' : ''}">${esc((c.t ? c.t + ' ' : '') + c.it.title)}</span>`), ...x.dates.map((c) => `<span class="cchip date">${esc(c.it.title)}</span>`)];
-    cells += `<button class="cal-day${k === today ? ' today' : ''}${date < t0 ? ' past' : ''}" data-act="set" data-k="calSel" data-v="${k}" aria-pressed="${sel === k}" aria-label="${MONL[m]} ${d}: ${x.mine.length} on your plan, ${x.dates.length} key dates, ${x.n} campus events"><b>${d}</b><span class="cchips">${chips.slice(0, 2).join('')}</span>${chips.length > 2 ? `<span class="cmore">+${chips.length - 2} more</span>` : ''}${x.n ? `<em>${x.n} on campus</em>` : ''}</button>`;
+    cells += `<button class="cal-day${k === today ? ' today' : ''}${date < t0 ? ' past' : ''}" data-act="set" data-k="calSel" data-v="${k}" aria-pressed="${sel === k}" aria-label="${MONL[m]} ${d}: ${x.mine.length} on your plan, ${x.dates.length} key dates, ${x.n} campus events"><b>${d}</b><span class="cchips">${chips.slice(0, 2).join('')}</span>${chips.length > 2 ? `<span class="cmore">+${chips.length - 2} more</span>` : ''}${x.n ? `<em>${x.n} <span class="cw">on campus</span><span class="cn">${x.n === 1 ? 'event' : 'events'}</span></em>` : ''}</button>`;
   }
   const sd = P(sel), x = D[sel] || blank, evs = eventsFor(sel, 'you');
-  const planRow = (c) => { const t = c.t ? c.t.split(' ') : ['All', 'day']; return `<article class="ev" data-open="${esc(c.it.id)}"><div class="ev-time"><b>${t[0]}</b><span>${t[1]}</span></div><div class="ev-main"><button class="ev-title" data-act="open" data-id="${esc(c.it.id)}">${esc(c.it.title)}</button><p>${esc([c.label && c.label !== c.it.title ? c.label : '', c.it.loc || c.it.where || c.it.org].filter(Boolean).join(' · '))}</p></div><div class="ev-side">${calMenu(c.it)}</div></article>`; };
+  const planRow = (c) => { const t = c.t ? c.t.split(' ') : ['All', 'day']; return `<article class="ev" data-open="${esc(c.it.id)}"><div class="ev-time"><b>${t[0]}</b><span>${t[1]}</span></div><div class="ev-main"><button class="ev-title" data-act="open" data-id="${esc(c.it.id)}">${esc(c.it.title)}</button><p>${esc([c.label && c.label !== c.it.title ? c.label : '', c.it.loc || place(c.it) || c.it.org].filter(Boolean).join(' · '))}</p></div><div class="ev-side">${calMenu(c.it)}</div></article>`; };
   const onPlan = Object.keys(state.list).some((id) => !state.list[id].done && BYID[id]);
   const canPrev = mo > new Date(now.getFullYear(), now.getMonth(), 1), canNext = mo < new Date(now.getFullYear(), now.getMonth() + 8, 1);
   return `${cover({ mini: true, h1: 'Calendar', lead: madlib('Your month as a') })}<div class="wrap">
@@ -895,7 +912,7 @@ function vYou() {
       <div class="lab">Busy days<div class="pills">${[1, 2, 3, 4, 5, 6, 0].map((d) => tog('busy', d, DOW[d])).join('')}</div><span class="hint">Events on busy days rank lower.</span></div>
       <div class="lab">Right now I am${pick('away', [['false', 'In Pullman'], ['true', 'Away or on break']])}</div></section>
   </div><div class="tools">
-    <section class="panel"><h2>So far</h2><div class="bigstats"><div><b>${state.doneLog.length}</b><span>actions done</span></div><div><b>${streak()}</b><span>week streak</span></div><div><b>${Object.keys(state.list).length}</b><span>on your plan</span></div></div></section>
+    <section class="panel"><h2>So far</h2><div class="bigstats"><div><b>${state.doneLog.length}</b><span>actions done</span></div><div><b>${streak()}</b><span>week streak</span></div><div><b>${new Set([...Object.keys(state.list), ...moves().sugg.map((x) => x.id)]).size}</b><span>on your plan</span></div></div></section>
     <section class="panel"><h2>Weekly planning reminder</h2>
       <div class="two"><div class="lab">Day${dd('sumDay', state.sumDay, [[null, DOWL.map((d, i) => [i, d])]], 'box', 'Reminder day')}</div>
       <div class="lab">Time${dd('sumTime', state.sumTime, [[null, hours.map((h) => [h, fmtTime(P('2000-01-01T' + h))])]], 'box', 'Reminder time')}</div></div>
@@ -917,7 +934,8 @@ function sheet() {
   const facts = [];
   if (it.type === 'event' && O[0]) facts.push(['When', `${fmtDay(O[0].s)}, ${fmtTime(O[0].s)}${O[0].e ? ' to ' + fmtTime(O[0].e) : ''} (${rel(O[0].s)})${O[0].thru ? `. WSU Involve lists it through ${fmtDay(O[0].thru)}, so check the listing.` : ''}`]);
   if (it.loc) facts.push([it.sub === 'posting' ? 'Location' : 'Where', it.loc]);
-  if (it.meet) facts.push(meetOver(it) ? ['Last posted', it.meet + (it.where ? ' · ' + it.where : '') + '. That date has passed.'] : ['Meets', it.meet + (it.where ? ' · ' + it.where : '')]);
+  if (it.meet && meetBlank(it)) { if (place(it)) facts.push(['Where', place(it)]); }
+  else if (it.meet) facts.push(meetOver(it) ? ['Last posted', it.meet + (place(it) ? ' · ' + place(it) : '') + '. That date has passed.'] : ['Meets', it.meet + (place(it) ? ' · ' + place(it) : '')]);
   if (it.members) facts.push(['Members', it.members + ' on WSU Involve']);
   if (it.ig) facts.push(['Instagram', '@' + it.ig + '. Check it for last-minute changes.']);
   if (it.who) facts.push(['Who', it.who]);
@@ -927,7 +945,7 @@ function sheet() {
   const calRow = (o, i, title, sub) => `<div class="calrow"><div><strong>${esc(title)}</strong><span>${esc(sub)}</span></div><a class="btn" href="${esc(gcal(it, o))}" target="_blank" rel="noopener">Google</a>${appleCtl(it, i, 'Apple', 'btn')}</div>`;
   el.className = 'sheet t-' + tone;
   el.innerHTML = `<header class="sheet-band"><button class="close" data-act="close" aria-label="Close">${ico('x')}</button><span class="eyebrow">${kindLabel(it)}</span><h2>${esc(it.title)}</h2>${it.org ? `<p>${esc(it.org)}</p>` : ''}${big(icon)}</header>
-    <div class="sheet-body"><div class="badges">${badges(it, 5)}</div>${it.sum ? `<p>${esc(it.sum)}</p>` : ''}
+    <div class="sheet-body"><div class="badges">${badges(it, 5)}</div>${blurbOf(it) ? `<p>${esc(it.sum)}</p>` : ''}
     ${it.gone ? '' : `<div class="nextbox"><b>Next step</b><span>${esc(step(it))}</span>${nextNote(it) ? `<small>${esc(nextNote(it))}</small>` : ''}</div>`}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     <div class="btnrow">${it.gone ? `<button class="btn" data-act="remove" data-id="${id}">Remove</button>` : e ? `${checkBtn(id, 'Mark done', e.done)}<button class="btn" data-act="${e.later ? 'remove' : 'drop'}" data-id="${id}">${ico('x')}Remove from ${e.later ? 'My List' : 'this week'}</button>${e.done ? '' : `<button class="btn" data-act="${e.later ? 'toweek' : 'tolater'}" data-id="${id}">${e.later ? 'Move to this week' : 'Move to My List'}</button>`}` : moves().sugg.some((x) => x.id === it.id) ? `${checkBtn(id, 'Mark done')}<button class="btn" data-act="drop" data-id="${id}">${ico('x')}Remove from this week</button>${it.type === 'event' ? '' : `<button class="btn" data-act="track" data-id="${id}">${ico('bookmark')}Move to My List</button>`}`

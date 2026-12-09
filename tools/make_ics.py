@@ -37,6 +37,16 @@ SAFE_ID = re.compile(r"[A-Za-z0-9._-]+")
 # The app decides what to say about it (meetOver() in app/app.js), so no weekly file is built for it.
 DATED = re.compile(r"\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep"
                    r"|october|oct|november|nov|december|dec)\.?\s*\d{1,2}(?:st|nd|rd|th)?\b(?!\s*(?::|am\b|pm\b|a\.m|p\.m))", re.I)
+# A placeholder a club typed where the room goes. It is left off the calendar entry (place() in app/app.js).
+BLANK = re.compile(r"(tbd|tba|t\.b\.d\.?|n/?a|none|varies|vary|coming soon|rolling times)[\s.!]*")
+
+
+def place(it):
+    """The meeting place, unless the club typed a placeholder there or repeated its meeting text."""
+    w = str(it.get("where") or "").strip()
+    if not w or BLANK.fullmatch(w.lower()) or w.lower() == str(it.get("meet") or "").strip().lower():
+        return ""
+    return w
 
 
 def esc(s):
@@ -135,7 +145,7 @@ def event_file(it, stamp):
 def club_file(cid, title, step, it, when_, stamp):
     """A weekly repeat for a club. `it` is the WSU Involve club; cid, title and step are the ones the app shows."""
     s, e = when_
-    where = it.get("where") or ""
+    where = place(it)
     step = step or ("Go to a meeting: " + it["meet"] + (", " + where if where else "")
                     + ". Check the club page first in case it moved.")
     url = it.get("url") or ""

@@ -2,6 +2,19 @@
 
 What changed in Sundae, newest first. The app was called Sunday Plan until December 2026. Each entry is real work on the app or its documentation. The November entries are condensed from the [project record](archive/2026-11-pilot/Sunday-Plan-Project-Record.md).
 
+## 2026-12-08 · Placeholder meeting times, My List buttons, and a phone calendar that fits
+
+Found on a pass through every page after the two fixes below.
+
+- **Placeholder meeting times.** 16 clubs fill the meeting box on WSU Involve with "TBD", "TBA", "Varies" or "Coming soon", and their next step read "Go to a meeting: TBD". Those now count as not posted, and the next step points to the ready-to-copy question for the organizer
+- **A time with no day.** 36 more give a time or a note but no day, such as "5:30 PM", "Monthly" or "Please see the Discord". The next step now says what WSU Involve lists, says it has no day, and offers the same question. Of the 315 clubs with meeting text, 260 still say "Go to a meeting"
+- **Placeholder rooms.** 18 clubs type "TBD" where the room goes, or repeat their meeting text there. That is no longer shown as a place, in the app or in the calendar files. Four clubs with a weekly meeting had "TBD" as their calendar location
+- **My List buttons.** On My List and on the home page, every "Worth adding" row after the first showed Done and Remove instead of Add, and every saved row after the first lost "Do this week" and its calendar menu. The row's position in the list was being read as "this is one of this week's actions". It had been that way since the December 7 change that put this week's actions on My List
+- **Calendar on a phone.** A day cell is about 46 pixels wide there, so "9 on campus" ran past its edge and the chips for your plan were cut to "5…". On a phone a cell now shows dots in the legend's colors and "9 events". The laptop calendar is unchanged
+- **You page.** "On your plan" counted saved things only, so it said 0 beside a week of three picked actions. It now counts this week's picks too, the same as My List and the calendar
+- **Small wording.** "1 days ago" is now "yesterday". An event that began yesterday says "Started yesterday" instead of "Happening 1 days ago". A description that only repeats the title is left out (17 WSU Involve events)
+- Checked: both browser checks passed, and each fix was checked in a phone-sized browser against a local copy of the public build with the day's data. All 192 club calendar files still matched what the app makes in the page. Not checked on a real phone
+
 ## 2026-12-08 · Old meeting dates, and Apple Calendar for clubs
 
 - **Old meeting dates.** A club's meeting text comes straight from its WSU Involve page, and a few still name one date from an earlier term. The Actuarial Science Club's next step said "Go to a meeting: Thursday March 12th, 5:00 PM", nine months after that date. When the text names a calendar date and that date is over, the next step now says so and points to the ready-to-copy question for the organizer. The card says "Posted meeting has passed", the details say "Last posted", and the club no longer counts as having a meeting time

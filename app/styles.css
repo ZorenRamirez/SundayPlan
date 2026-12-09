@@ -365,6 +365,7 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
 .cchip.date { background: var(--gold-t); color: var(--gold-a); }
 .cmore, .cal-day em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--muted); }
 .cal-day em { margin-top: auto; }
+.cal-day em .cn { display: none; }
 .panel h2 small { font-family: var(--text); }
 .panel .lab .list { margin-top: 2px; }
 
@@ -438,6 +439,19 @@ svg.big { width: 56px; height: 56px; stroke-width: 3; }
   .dl-txt strong { font-size: 17.5px; }
   .dl-txt em { font-size: 14.5px; }
   .block { gap: 18px; }
+  /* a calendar cell is about 46px wide on a phone, too narrow for words: what is on your plan and the key dates become
+     dots in the same colors as the legend under the month, and the campus count reads "9 events" */
+  .cal-grid { gap: 4px; }
+  .cal-day { padding: 6px 2px; min-height: 86px; align-items: center; }
+  .cal-day b { align-self: center; }
+  .cal-day .cchips { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .cal-day .cchip { width: 9px; height: 9px; padding: 0; border-radius: 50%; font-size: 0; flex: none; }
+  .cal-day .cchip.date { background: var(--gold-a); }
+  .cal-day .cchip.mine.done { background: var(--ok); }
+  .cal-day .cmore { display: none; }
+  .cal-day em { font-size: 10.5px; line-height: 1.25; text-align: center; }
+  .cal-day em .cw { display: none; }
+  .cal-day em .cn { display: block; }
   .pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
   .pills::-webkit-scrollbar { display: none; }
   .pills .pill { flex: none; }
